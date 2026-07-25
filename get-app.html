@@ -4,26 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bible Trivia — Get the App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#241F2E;
-    --muted:#5B5568;
+    --ink:#33415C;
+    --muted:#5A6B85;
     --indigo:#33415C;
-    --indigo-deep:#242E42;
-    --wine:#6B2A3A;
-    --brass:#A98548;
-    --paper:#F8F5EF;
+    --bg:#FAFBFC;
     --card:#FFFFFF;
-    --card-edge:#E9E2D1;
-    --line:#E4DDCB;
-    --shadow:rgba(36,31,46,.10);
+    --border:#E2E6EC;
+    --shadow:rgba(51,65,92,.08);
+    --font-display:'Cinzel',Georgia,serif;
+    --font-body:'EB Garamond',Georgia,"Times New Roman",serif;
   }
   *{box-sizing:border-box}
   body{
     margin:0;
-    font-family:Georgia,"Times New Roman",serif;
+    font-family:var(--font-body);
     color:var(--ink);
-    background:var(--paper);
+    background:var(--bg);
     -webkit-text-size-adjust:100%;
   }
   .wrap{max-width:560px;margin:0 auto;padding:0 0 56px}
@@ -33,9 +34,8 @@
     position:relative;
     padding:40px 24px 34px;
     text-align:center;
-    background:var(--paper);
-    border-top:3px solid var(--brass);
-    border-bottom:1px solid var(--line);
+    background:var(--bg);
+    border-bottom:1px solid var(--border);
   }
   .hero::before{
     content:"";
@@ -43,17 +43,26 @@
     background:radial-gradient(120% 70% at 50% 0%, rgba(51,65,92,.06) 0%, rgba(51,65,92,0) 60%);
     pointer-events:none;
   }
+  .app-logo{
+    position:relative;
+    display:block;
+    width:84px;height:84px;
+    margin:0 auto 18px;
+    border-radius:20px;
+    box-shadow:0 8px 20px var(--shadow);
+  }
   .eyebrow{
     position:relative;
-    font-family:Georgia,serif;
+    font-family:var(--font-display);
     letter-spacing:.18em;
     text-transform:uppercase;
     font-size:.7rem;
-    color:var(--brass);
+    color:var(--ink);
     font-weight:700;
   }
   .hero h1{
     position:relative;
+    font-family:var(--font-display);
     font-size:2.5rem;
     line-height:1.08;
     margin:.42em 0 .3em;
@@ -71,8 +80,9 @@
     position:relative;
     display:inline-block;
     background:var(--indigo);
-    color:#F8F5EF;
+    color:#FFFFFF;
     text-decoration:none;
+    font-family:var(--font-body);
     font-size:1.12rem;
     font-weight:700;
     padding:15px 34px;
@@ -96,10 +106,10 @@
     padding:0 40px;margin:0;
   }
   .divider::before,.divider::after{
-    content:"";flex:1;height:1px;background:var(--line);
+    content:"";flex:1;height:1px;background:var(--border);
   }
   .divider span{
-    color:var(--brass);font-size:.9rem;line-height:1;
+    color:var(--ink);font-size:.9rem;line-height:1;
   }
 
   /* Section header */
@@ -108,6 +118,7 @@
     padding:30px 24px 8px;
   }
   .section-head h2{
+    font-family:var(--font-display);
     font-size:1.4rem;
     margin:0 0 8px;
     color:var(--ink);
@@ -123,28 +134,27 @@
   .platforms{padding:20px 20px 0;display:grid;gap:18px}
   .platform-card{
     background:var(--card);
-    border:1px solid var(--card-edge);
+    border:1px solid var(--border);
     border-radius:10px;
     padding:22px 20px 24px;
+    box-shadow:0 6px 18px var(--shadow);
   }
-  .platform-card.iphone{border-top:3px solid var(--indigo)}
-  .platform-card.android{border-top:3px solid var(--wine)}
   .platform-title{
     display:flex;
     align-items:center;
     gap:10px;
     margin:0 0 16px;
+    font-family:var(--font-display);
     font-size:1.1rem;
     color:var(--ink);
   }
   .platform-title .badge{
     width:28px;height:28px;
     border-radius:6px;
+    background:var(--indigo);
     display:flex;align-items:center;justify-content:center;
     flex-shrink:0;
   }
-  .iphone .badge{background:var(--indigo)}
-  .android .badge{background:var(--wine)}
   .platform-title .badge svg{width:15px;height:15px}
 
   .step{
@@ -154,29 +164,42 @@
     align-items:start;
     padding:11px 0;
   }
-  .step + .step{border-top:1px dashed var(--line)}
+  .step + .step{border-top:1px dashed var(--border)}
   .step-icon{
     width:40px;height:40px;
     border-radius:8px;
-    background:var(--paper);
-    border:1px solid var(--line);
+    background:var(--bg);
+    border:1px solid var(--border);
     display:flex;align-items:center;justify-content:center;
   }
-  .step-icon svg{width:19px;height:19px}
-  .iphone .step-icon svg{stroke:var(--indigo)}
-  .android .step-icon svg{stroke:var(--wine)}
+  .step-icon svg{width:19px;height:19px;stroke:var(--indigo)}
   .step-text{padding-top:1px}
   .step-text .num{
+    font-family:var(--font-display);
     font-size:.68rem;
     letter-spacing:.1em;
     text-transform:uppercase;
-    color:var(--brass);
+    color:var(--ink);
     font-weight:700;
     display:block;
     margin-bottom:2px;
   }
-  .step-text p{margin:0;font-size:.94rem;line-height:1.42;font-family:Georgia,serif;color:var(--ink)}
+  .step-text p{margin:0;font-size:.94rem;line-height:1.42;font-family:var(--font-body);color:var(--ink)}
   .step-text strong{color:var(--ink)}
+
+  /* Category shield strip */
+  .shield-strip{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:8px 24px 0;
+  }
+  .shield-strip img{
+    width:44px;height:44px;
+    object-fit:contain;
+    filter:drop-shadow(0 2px 4px var(--shadow));
+  }
 
   /* Footer */
   footer{
@@ -209,6 +232,7 @@
 <div class="wrap">
 
   <section class="hero">
+    <img class="app-logo" src="apple-touch-icon.png" alt="Bible Trivia icon">
     <div class="eyebrow">Explore · Remember · Grow</div>
     <h1>Bible Trivia</h1>
     <p class="tagline">Scripture-based questions to test what you know and grow in what you don't.</p>
@@ -228,7 +252,7 @@
     <div class="platform-card iphone">
       <h3 class="platform-title">
         <span class="badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#F8F5EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
         </span>
         iPhone (Safari)
       </h3>
@@ -267,7 +291,7 @@
     <div class="platform-card android">
       <h3 class="platform-title">
         <span class="badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#F8F5EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
         </span>
         Android (Chrome)
       </h3>
@@ -303,6 +327,17 @@
       </div>
     </div>
 
+  </div>
+
+  <div class="divider"><span>&#10022;</span></div>
+
+  <div class="shield-strip">
+    <img src="assets/shields/doctrine.png" alt="">
+    <img src="assets/shields/geography.png" alt="">
+    <img src="assets/shields/gospels.png" alt="">
+    <img src="assets/shields/history.png" alt="">
+    <img src="assets/shields/people.png" alt="">
+    <img src="assets/shields/writings.png" alt="">
   </div>
 
   <footer>Bible Trivia · Scripture-based trivia · No ads, no accounts</footer>
