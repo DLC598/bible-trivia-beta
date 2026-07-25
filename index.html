@@ -35,6 +35,7 @@ body.no-header header{display:none}
 <section id="home" class="card hidden">
 <h2>Choose a Category</h2><p class="muted">Choose a path through Scripture.</p>
 <div id="categories" class="grid"></div>
+<button id="randomQuestionBtn" type="button" class="pill pill-wide">🎲 Random Question</button>
 <div class="home-pills">
 <button id="openInformationBtn" type="button" class="pill">Information</button>
 <button id="openSubmitQuestionBtn" type="button" class="pill">＋ Submit a Question</button>
@@ -59,7 +60,7 @@ body.no-header header{display:none}
 <section class="learning-check" aria-labelledby="learningPrompt"><h3 id="learningPrompt" class="row-label">HOW DID YOU DO?</h3><div class="learning-actions"><button id="knewBtn" type="button">✓ I Knew This</button><button id="learningBtn" type="button">📖 Still Learning</button></div><p id="learningMessage" class="response-message" aria-live="polite"></p></section>
 <section class="rating-check" aria-labelledby="ratingPrompt"><h3 id="ratingPrompt" class="row-label">RATE THIS QUESTION</h3><div class="feedback-actions"><button id="goodBtn" class="success">👍 Good Question</button><button id="badBtn" class="secondary">👎 Needs Attention</button></div><p id="feedbackMessage" class="response-message" aria-live="polite"></p></section>
 <div id="feedbackPanel" class="panel hidden"><h3>What needs attention?</h3><div class="checkboxes"><label><input type="checkbox" id="fbQuestion"> Question</label><label><input type="checkbox" id="fbAnswer"> Answer</label><label><input type="checkbox" id="fbScripture"> Scripture</label><label><input type="checkbox" id="fbCategory"> Category</label><label><input type="checkbox" id="fbDifficulty"> Difficulty</label></div><textarea id="fbComment" placeholder="Optional comments..."></textarea><div class="panel-actions"><button id="submitFeedbackBtn">Submit Feedback</button><button id="cancelFeedbackBtn">Cancel</button></div></div>
-<button id="nextBtn" type="button" class="link-btn">← Back to Categories</button>
+<div class="actions"><button id="nextBtn" type="button" class="secondary">🏠 Home</button><button id="answerRandomBtn" type="button" class="secondary">🎲 Random Question</button></div>
 <div id="answerShieldRow" class="shield-row"></div>
 </section>
 <section id="submitQuestion" class="card hidden" aria-labelledby="submitQuestionTitle">
@@ -73,7 +74,6 @@ body.no-header header{display:none}
 <div class="panel-actions"><button id="submitQuestionBtn" type="submit">Submit for Review</button><button id="cancelQuestionBtn" type="button">Cancel</button></div>
 </form>
 </section>
-<footer><p>Hundreds of Scripture-based questions • Six categories • Three difficulty levels</p></footer>
 </main>
 <script src="app.js?v=20260724-1"></script>
 </body>

@@ -137,9 +137,16 @@ function renderCategoryBanner(prefix,category){
 function nextQuestion(){
   const pool=s.questions.filter(q=>(q.category||'').trim()===s.category);let cand=pool.filter(q=>!s.seen.has(q.id));if(!cand.length){s.seen.clear();cand=pool}const q=cand[Math.floor(Math.random()*cand.length)];s.current=q;s.seen.add(q.id);renderCategoryBanner('q',q.category);qText.textContent=q.question||'';resetAnswerControls();show('question')
 }
+function randomQuestion(){
+  s.category=s.categories[Math.floor(Math.random()*s.categories.length)];
+  s.seen.clear();
+  nextQuestion();
+}
 answerBtn.onclick=()=>{const q=s.current;if(!q)return;renderCategoryBanner('a',q.category);aQuestion.textContent=q.question||'';aText.textContent=q.answer||'';aRef.textContent=q.reference||'No reference provided';resetAnswerControls();show('answer')};
 backBtn.onclick=returnHome;
 nextBtn.onclick=returnHome;
+randomQuestionBtn.onclick=randomQuestion;
+answerRandomBtn.onclick=randomQuestion;
 openSubmitQuestionBtn.onclick=()=>{resetSubmissionForm();show('submitQuestion')};
 cancelQuestionBtn.onclick=returnHome;
 openInformationBtn.onclick=()=>show('information');
