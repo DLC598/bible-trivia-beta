@@ -43,9 +43,9 @@ body.no-header header{display:none}
 </section>
 <section id="information" class="card hidden">
 <div class="screen-kicker">INFORMATION</div>
-<h2>Coming Soon</h2>
-<p class="muted">More information about Bible Trivia is on its way.</p>
-<div class="actions"><button id="infoBackBtn" class="secondary">← Categories</button></div>
+<h2>Information</h2>
+<section class="updates-section"><h3 class="row-label">UPDATES</h3><div id="updatesList" class="updates-list"></div></section>
+<div class="actions"><button id="infoBackBtn" class="secondary">🏠 Home</button></div>
 </section>
 <section id="question" class="card hidden">
 <div class="category-banner"><img id="qBannerImg" class="banner-img" src="" alt=""><img id="qBannerShield" class="banner-shield" src="" alt=""><div id="qBannerName" class="banner-category-name"></div></div>
@@ -75,6 +75,13 @@ body.no-header header{display:none}
 </form>
 </section>
 </main>
+<div id="announcementModal" class="modal-overlay hidden">
+<div class="card modal-card">
+<div class="screen-kicker">ANNOUNCEMENT</div>
+<p id="announcementModalText" class="modal-message"></p>
+<div class="actions"><button id="announcementModalCloseBtn" type="button">Got it</button></div>
+</div>
+</div>
 <script src="app.js?v=20260724-1"></script>
 </body>
 </html>

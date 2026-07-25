@@ -100,6 +100,16 @@ async function loadData(){
 }
 
 $('loginForm').onsubmit=async e=>{e.preventDefault();const email=$('emailInput').value.trim();if(!email)return;$('loginMessage').textContent='Sending secure sign-in link…';const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});$('loginMessage').textContent=error?`Sign-in failed: ${error.message}`:'Check your email for the secure sign-in link.'};
+$('sendAnnouncementBtn').onclick=async()=>{
+  const message=$('announcementText').value.trim();
+  if(!message){$('announcementMessage').textContent='Please enter a message before sending.';return}
+  $('sendAnnouncementBtn').disabled=true;$('announcementMessage').textContent='Sending…';
+  const {data:{session}}=await db.auth.getSession();
+  const {error}=await db.from('announcements').insert({message,created_by_email:session?.user?.email||''});
+  $('announcementMessage').textContent=error?`Could not send: ${error.message}`:'Announcement sent.';
+  if(!error)$('announcementText').value='';
+  $('sendAnnouncementBtn').disabled=false;
+};
 $('signOutBtn').onclick=async()=>{await db.auth.signOut();showDashboard(false)};
 $('refreshBtn').onclick=loadData;
 $('menuBtn').onclick=()=>document.querySelector('.sidebar').classList.toggle('open');

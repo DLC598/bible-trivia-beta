@@ -207,3 +207,12 @@ h2{margin-top:.25rem;font-family:var(--font-display)}.hidden{display:none!import
   .card:not(#home){padding:8px}
   .question{min-height:0}
 }
+.updates-section{margin-top:4px}
+.updates-list{display:grid;gap:10px;margin-top:8px}
+.update-item{position:relative;border:1px solid var(--panel-border);border-radius:14px;background:var(--panel-gradient);padding:12px 14px;text-align:left}
+.update-date{margin:0 0 4px;color:var(--kicker-brown);font-family:var(--font-display);font-weight:700;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.update-message{margin:0;color:var(--ink);font:1rem/1.4 var(--font-body)}
+.modal-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(44,24,11,.55)}
+.modal-overlay.hidden{display:none!important}
+.modal-card{max-width:420px;width:100%;text-align:center}
+.modal-message{margin:0 0 4px;color:var(--ink);font:1.05rem/1.5 var(--font-body)}

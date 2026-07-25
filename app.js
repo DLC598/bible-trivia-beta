@@ -1,4 +1,4 @@
-const s={questions:[],current:null,category:null,categories:[],seen:new Set()};
+const s={questions:[],current:null,category:null,categories:[],seen:new Set(),announcements:[]};
 const v={loading:document.querySelector('#loading'),error:document.querySelector('#error'),home:document.querySelector('#home'),information:document.querySelector('#information'),question:document.querySelector('#question'),answer:document.querySelector('#answer'),submitQuestion:document.querySelector('#submitQuestion')};
 const show=n=>{Object.values(v).forEach(x=>x.classList.add('hidden'));v[n].classList.remove('hidden');document.body.classList.toggle('inner-screen',n==='question'||n==='answer'||n==='submitQuestion'||n==='information');document.body.classList.toggle('no-header',n==='question'||n==='answer');scrollTo(0,0)};
 
@@ -29,14 +29,20 @@ const sqCategory=document.getElementById('sqCategory');
 const sqDifficulty=document.getElementById('sqDifficulty');
 const sqAnswer=document.getElementById('sqAnswer');
 const sqScripture=document.getElementById('sqScripture');
+const updatesList=document.getElementById('updatesList');
+const announcementModal=document.getElementById('announcementModal');
+const announcementModalText=document.getElementById('announcementModalText');
+const announcementModalCloseBtn=document.getElementById('announcementModalCloseBtn');
 
 const SUPABASE_URL='https://crmywofbrznzgxibdevr.supabase.co';
 const SUPABASE_KEY='sb_publishable_LV4AP960e5zTc4hTwCwTaw_Ha_e2B2J';
 const QUESTIONS_URL=`${SUPABASE_URL}/rest/v1/questions`;
+const ANNOUNCEMENTS_URL=`${SUPABASE_URL}/rest/v1/announcements`;
 const FEEDBACK_URL=`${SUPABASE_URL}/functions/v1/submit-feedback`;
 const LEARNING_URL=`${SUPABASE_URL}/functions/v1/submit-learning-response`;
 const SUBMIT_QUESTION_URL=`${SUPABASE_URL}/functions/v1/submit-question`;
 const APP_VERSION='beta-0.7-visual-redesign';
+const SEEN_ANNOUNCEMENTS_KEY='bibleTriviaSeenAnnouncementIds';
 
 const CATEGORY_SLUGS={'Doctrine':'doctrine','Geography':'geography','Gospels':'gospels','History':'history','People':'people','Writings':'writings'};
 const ASSET_EXT={shields:'png',banners:'jpg'};
@@ -83,6 +89,63 @@ async function fetchPublishedQuestions(){
     if(page.length<pageSize)break;
   }
   return all;
+}
+
+async function fetchAnnouncements(){
+  const params=new URLSearchParams({select:'announcement_id,message,created_at',order:'created_at.desc'});
+  const response=await fetch(`${ANNOUNCEMENTS_URL}?${params}`,{
+    cache:'no-store',
+    headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}
+  });
+  if(!response.ok)throw new Error(`Announcements request failed (${response.status})`);
+  const rows=await response.json();
+  return Array.isArray(rows)?rows:[];
+}
+function getSeenAnnouncementIds(){try{return JSON.parse(localStorage.getItem(SEEN_ANNOUNCEMENTS_KEY)||'[]')}catch{return[]}}
+function isAnnouncementSeen(id){return getSeenAnnouncementIds().includes(String(id))}
+function markAnnouncementSeen(id){const key=String(id);const seen=getSeenAnnouncementIds();if(!seen.includes(key)){seen.push(key);localStorage.setItem(SEEN_ANNOUNCEMENTS_KEY,JSON.stringify(seen))}}
+function formatAnnouncementDate(value){return value?new Date(value).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):''}
+function renderAnnouncements(){
+  if(!updatesList)return;
+  updatesList.innerHTML='';
+  if(!s.announcements.length){
+    const empty=document.createElement('p');
+    empty.className='muted';
+    empty.textContent='No updates yet.';
+    updatesList.appendChild(empty);
+    return;
+  }
+  s.announcements.forEach(a=>{
+    const item=document.createElement('div');
+    item.className='update-item';
+    const date=document.createElement('p');
+    date.className='update-date';
+    date.textContent=formatAnnouncementDate(a.created_at);
+    const message=document.createElement('p');
+    message.className='update-message';
+    message.textContent=a.message||'';
+    item.appendChild(date);
+    item.appendChild(message);
+    updatesList.appendChild(item);
+  });
+}
+let pendingAnnouncementId=null;
+function showAnnouncementModal(a){
+  announcementModalText.textContent=a.message||'';
+  pendingAnnouncementId=a.announcement_id;
+  announcementModal.classList.remove('hidden');
+}
+announcementModalCloseBtn.onclick=()=>{
+  if(pendingAnnouncementId!=null){markAnnouncementSeen(pendingAnnouncementId);pendingAnnouncementId=null}
+  announcementModal.classList.add('hidden');
+};
+async function initAnnouncements(){
+  try{
+    s.announcements=await fetchAnnouncements();
+    renderAnnouncements();
+    const latest=s.announcements[0];
+    if(latest&&!isAnnouncementSeen(latest.announcement_id))showAnnouncementModal(latest);
+  }catch(e){console.error('Announcements could not be loaded',e)}
 }
 
 async function load(){
@@ -178,3 +241,4 @@ submitFeedbackBtn.onclick=async()=>{
 };
 
 load();
+initAnnouncements();
