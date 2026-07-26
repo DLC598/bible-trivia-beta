@@ -20,6 +20,13 @@ const fbComment=document.getElementById('fbComment');
 const openSubmitQuestionBtn=document.getElementById('openSubmitQuestionBtn');
 const openInformationBtn=document.getElementById('openInformationBtn');
 const infoBackBtn=document.getElementById('infoBackBtn');
+const openGeneralFeedbackBtn=document.getElementById('openGeneralFeedbackBtn');
+const generalFeedbackPanel=document.getElementById('generalFeedbackPanel');
+const gfMessage=document.getElementById('gfMessage');
+const gfEmail=document.getElementById('gfEmail');
+const submitGeneralFeedbackBtn=document.getElementById('submitGeneralFeedbackBtn');
+const cancelGeneralFeedbackBtn=document.getElementById('cancelGeneralFeedbackBtn');
+const generalFeedbackMessage=document.getElementById('generalFeedbackMessage');
 const submitQuestionForm=document.getElementById('submitQuestionForm');
 const submitQuestionBtn=document.getElementById('submitQuestionBtn');
 const cancelQuestionBtn=document.getElementById('cancelQuestionBtn');
@@ -41,6 +48,9 @@ const ANNOUNCEMENTS_URL=`${SUPABASE_URL}/rest/v1/announcements`;
 const FEEDBACK_URL=`${SUPABASE_URL}/functions/v1/submit-feedback`;
 const LEARNING_URL=`${SUPABASE_URL}/functions/v1/submit-learning-response`;
 const SUBMIT_QUESTION_URL=`${SUPABASE_URL}/functions/v1/submit-question`;
+const APP_SESSIONS_URL=`${SUPABASE_URL}/rest/v1/app_sessions`;
+const QUESTION_VIEW_EVENTS_URL=`${SUPABASE_URL}/rest/v1/question_view_events`;
+const GENERAL_FEEDBACK_URL=`${SUPABASE_URL}/rest/v1/general_feedback`;
 const APP_VERSION='beta-0.7-visual-redesign';
 const SEEN_ANNOUNCEMENTS_KEY='bibleTriviaSeenAnnouncementIds';
 
@@ -49,6 +59,23 @@ const ASSET_EXT={shields:'png',banners:'jpg'};
 function assetPath(kind,category){const slug=CATEGORY_SLUGS[category];return slug?`assets/${kind}/${slug}.${ASSET_EXT[kind]}`:''}
 
 function getSessionId(){const key='bibleTriviaAnonymousSessionId';let id=localStorage.getItem(key);if(!id){id=crypto.randomUUID();localStorage.setItem(key,id)}return id}
+const restHeaders={apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json',Prefer:'return=minimal'};
+async function trackSession(){
+  const id=getSessionId();
+  try{
+    const getRes=await fetch(`${APP_SESSIONS_URL}?select=visit_count&session_id=eq.${id}`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});
+    const rows=getRes.ok?await getRes.json():[];
+    const now=new Date().toISOString();
+    if(rows.length){
+      await fetch(`${APP_SESSIONS_URL}?session_id=eq.${id}`,{method:'PATCH',headers:restHeaders,body:JSON.stringify({last_seen_at:now,visit_count:(rows[0].visit_count||0)+1})});
+    }else{
+      await fetch(APP_SESSIONS_URL,{method:'POST',headers:restHeaders,body:JSON.stringify({session_id:id,first_seen_at:now,last_seen_at:now,visit_count:1})});
+    }
+  }catch(e){console.error('Session tracking failed',e)}
+}
+function trackQuestionView(category){
+  fetch(QUESTION_VIEW_EVENTS_URL,{method:'POST',headers:restHeaders,body:JSON.stringify({session_id:getSessionId(),category})}).catch(e=>console.error('Question view tracking failed',e));
+}
 function setBusy(buttons,busy){buttons.forEach(button=>{if(button)button.disabled=busy})}
 function resetAnswerControls(){
   [fbQuestion,fbAnswer,fbScripture,fbCategory,fbDifficulty].forEach(x=>{if(x)x.checked=false});
@@ -198,7 +225,7 @@ function renderCategoryBanner(prefix,category){
   nameEl.textContent=category||'';
 }
 function nextQuestion(){
-  const pool=s.questions.filter(q=>(q.category||'').trim()===s.category);let cand=pool.filter(q=>!s.seen.has(q.id));if(!cand.length){s.seen.clear();cand=pool}const q=cand[Math.floor(Math.random()*cand.length)];s.current=q;s.seen.add(q.id);renderCategoryBanner('q',q.category);qText.textContent=q.question||'';resetAnswerControls();show('question')
+  const pool=s.questions.filter(q=>(q.category||'').trim()===s.category);let cand=pool.filter(q=>!s.seen.has(q.id));if(!cand.length){s.seen.clear();cand=pool}const q=cand[Math.floor(Math.random()*cand.length)];s.current=q;s.seen.add(q.id);renderCategoryBanner('q',q.category);qText.textContent=q.question||'';resetAnswerControls();show('question');trackQuestionView(q.category)
 }
 function randomQuestion(){
   s.category=s.categories[Math.floor(Math.random()*s.categories.length)];
@@ -212,8 +239,22 @@ randomQuestionBtn.onclick=randomQuestion;
 answerRandomBtn.onclick=randomQuestion;
 openSubmitQuestionBtn.onclick=()=>{resetSubmissionForm();show('submitQuestion')};
 cancelQuestionBtn.onclick=returnHome;
-openInformationBtn.onclick=()=>show('information');
+function resetGeneralFeedbackForm(){gfMessage.value='';gfEmail.value='';generalFeedbackMessage.textContent='';generalFeedbackPanel.classList.add('hidden');setBusy([submitGeneralFeedbackBtn,cancelGeneralFeedbackBtn],false)}
+openInformationBtn.onclick=()=>{resetGeneralFeedbackForm();show('information')};
 infoBackBtn.onclick=()=>show('home');
+openGeneralFeedbackBtn.onclick=()=>{generalFeedbackPanel.classList.remove('hidden');generalFeedbackMessage.textContent=''};
+cancelGeneralFeedbackBtn.onclick=resetGeneralFeedbackForm;
+submitGeneralFeedbackBtn.onclick=async()=>{
+  const message=gfMessage.value.trim();
+  if(!message){generalFeedbackMessage.textContent='Please enter a message before submitting.';return}
+  setBusy([submitGeneralFeedbackBtn,cancelGeneralFeedbackBtn],true);generalFeedbackMessage.textContent='Submitting…';
+  try{
+    const response=await fetch(GENERAL_FEEDBACK_URL,{method:'POST',headers:restHeaders,body:JSON.stringify({message,contact_email:gfEmail.value.trim()||null})});
+    if(!response.ok)throw new Error(`Request failed (${response.status})`);
+    generalFeedbackMessage.textContent='Thank you. Your feedback has been sent.';
+    setTimeout(resetGeneralFeedbackForm,1800);
+  }catch(e){console.error('General feedback submission failed',e);generalFeedbackMessage.textContent='Could not send feedback. Please try again.';setBusy([submitGeneralFeedbackBtn,cancelGeneralFeedbackBtn],false)}
+};
 submitQuestionForm.onsubmit=async event=>{
   event.preventDefault();
   const payload={question:sqQuestion.value.trim(),category:sqCategory.value,difficulty:sqDifficulty.value,answer:sqAnswer.value.trim(),scripture:sqScripture.value.trim(),anonymous_session_id:getSessionId()};
@@ -242,3 +283,4 @@ submitFeedbackBtn.onclick=async()=>{
 
 load();
 initAnnouncements();
+trackSession();

@@ -7,7 +7,7 @@
   <title>Bible Trivia Studio</title>
   <link rel="stylesheet" href="admin.css?v=1.4">
   <link rel="stylesheet" href="admin-review.css?v=1.6">
-  <link rel="stylesheet" href="admin-modern.css?v=2.3">
+  <link rel="stylesheet" href="admin-modern.css?v=2.4">
 </head>
 <body>
   <section id="loginView" class="login-page">
@@ -76,6 +76,8 @@
           <section class="panel"><div class="panel-head"><div><h2>Recent Feedback</h2><p>Latest reports from players</p></div><button data-view="feedback" class="secondary jump">View All</button></div><div id="recentFeedback" class="feedback-list"></div></section>
           <section class="panel categories-panel"><div class="panel-head"><div><h2>Categories</h2><p>Question distribution</p></div><button data-view="categories" class="secondary jump">Manage</button></div><div id="categoryPreview" class="category-preview"></div></section>
           <section class="panel"><div class="panel-head"><div><h2>Learning Response Analytics</h2><p>Self-reported understanding across the app</p></div></div><div class="learning-overall"><div class="progress-track"><span id="learningKnewItBar"></span></div><small id="learningOverallText">No learning responses yet.</small></div><div id="learningByCategory" class="learning-category-list"></div></section>
+          <section class="panel"><div class="panel-head"><div><h2>App Analytics</h2><p>Visitors and question views</p></div></div><div class="mini-stats"><div><strong id="totalVisitorsMetric">0</strong><span>Unique Visitors</span></div><div><strong id="returningVisitorsMetric">0</strong><span>Returning</span></div><div><strong id="totalQuestionViewsMetric">0</strong><span>Question Views</span></div></div><div id="viewsByCategory" class="category-preview"></div></section>
+          <section class="panel"><div class="panel-head"><div><h2>General Feedback</h2><p>Messages submitted from the Information page</p></div></div><div id="generalFeedbackList" class="feedback-list"></div></section>
           <section class="panel"><div class="panel-head"><div><h2>Quick Actions</h2><p>Common administration tasks</p></div></div><div class="quick-actions"><button id="quickReview">✓<span>Continue Reviewing<small>Flagged questions first</small></span></button><button id="quickAdd">＋<span>Add New Question<small>Create one question</small></span></button><button id="importBtn">⇧<span>Import Questions<small>Excel, CSV, or JSON</small></span></button><button data-view="feedback" class="jump">●<span>Review Feedback<small>Resolve player reports</small></span></button><button id="exportBtn">⇩<span>Export Published JSON<small>Download current bank</small></span></button></div></section>
           <section class="panel"><div class="panel-head"><div><h2>Push Message</h2><p>Send an announcement to all app users</p></div></div><textarea id="announcementText" placeholder="Type your announcement message…"></textarea><button id="sendAnnouncementBtn">Send</button><p id="announcementMessage" class="message" aria-live="polite"></p></section>
         </div>
@@ -175,7 +177,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="admin-core.js?v=1.1"></script>
+  <script src="admin-core.js?v=1.2"></script>
   <script src="admin-questions.js?v=1.1"></script>
   <script src="admin-feedback.js?v=1.1"></script>
   <script src="admin-import.js?v=1.0"></script>

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20260724-1">
+<link rel="stylesheet" href="style.css?v=20260726-1">
 <link rel="stylesheet" href="learning.css?v=20260724-1">
 <style>
 header{position:relative;min-height:clamp(265px,44vw,350px);margin:-10px -12px 12px;padding:clamp(28px,5vw,46px) 18px 30px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#FEECC7;border-bottom:3px solid rgba(75,39,17,.78);box-shadow:0 10px 22px rgba(64,34,14,.34);transition:min-height .18s ease,padding .18s ease}
@@ -44,7 +44,18 @@ body.no-header header{display:none}
 <section id="information" class="card hidden">
 <div class="screen-kicker">INFORMATION</div>
 <h2>Information</h2>
+<section class="feedback-section">
+<p class="muted">Have feedback or a suggestion? We'd love to hear it.</p>
+<button id="openGeneralFeedbackBtn" type="button" class="link-btn">Share Feedback</button>
+<div id="generalFeedbackPanel" class="panel hidden">
+<label>Message<textarea id="gfMessage" placeholder="What's on your mind?"></textarea></label>
+<label>Email (optional)<input id="gfEmail" type="email" placeholder="you@example.com"></label>
+<div class="panel-actions"><button id="submitGeneralFeedbackBtn">Submit</button><button id="cancelGeneralFeedbackBtn">Cancel</button></div>
+<p id="generalFeedbackMessage" class="response-message" aria-live="polite"></p>
+</div>
+</section>
 <section class="updates-section"><h3 class="row-label">UPDATES</h3><div id="updatesList" class="updates-list"></div></section>
+<p class="muted privacy-note">This app uses anonymous, non-identifying usage data to improve the question bank. No accounts, no personal information collected.</p>
 <div class="actions"><button id="infoBackBtn" class="secondary">🏠 Home</button></div>
 </section>
 <section id="question" class="card hidden">
@@ -82,6 +93,6 @@ body.no-header header{display:none}
 <div class="actions"><button id="announcementModalCloseBtn" type="button">Got it</button></div>
 </div>
 </div>
-<script src="app.js?v=20260724-1"></script>
+<script src="app.js?v=20260726-1"></script>
 </body>
 </html>

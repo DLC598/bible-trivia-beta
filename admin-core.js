@@ -11,6 +11,9 @@ let feedbackSummary=[];
 let learningResponses=[];
 let importRows=[];
 let workbook=null;
+let appSessions=[];
+let questionViews=[];
+let generalFeedback=[];
 
 function esc(v=''){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 function fmtDate(v){return v?new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date(v)):''}
@@ -81,19 +84,39 @@ function renderLearningAnalytics(){
   $('learningByCategory').innerHTML=rows.length?rows.map(([cat,d])=>{const pct=d.total?Math.round(d.knewIt/d.total*100):0;return `<div class="learning-category-row"><strong>${esc(cat)}</strong><div class="progress-track small"><span style="width:${pct}%"></span></div><small>${pct}% Knew It (${d.total})</small></div>`}).join(''):'<div class="empty">No learning responses yet.</div>';
 }
 function renderCategories(){const counts=categoryCounts();const categories=[...new Set([...Object.keys(categoryBanners),...Object.keys(counts)])].sort();$('categoriesGrid').innerHTML=categories.map(c=>`<article class="category-card"><h3>${esc(c)}</h3><p>${counts[c]||0} question${counts[c]===1?'':'s'}</p><small>${categoryBanners[c]?'Banner connected':'No banner assigned'}</small></article>`).join('')}
-function renderAll(){populateCategoryControls();renderOverview();renderQuestions();renderFeedback();renderFeedbackInsights();renderCategories()}
+function renderAnalytics(){
+  const totalVisitors=appSessions.length;
+  const returningVisitors=appSessions.filter(s=>(s.visit_count||0)>1).length;
+  const totalViews=questionViews.length;
+  $('totalVisitorsMetric').textContent=totalVisitors;
+  $('returningVisitorsMetric').textContent=returningVisitors;
+  $('totalQuestionViewsMetric').textContent=totalViews;
+  const byCategory={};
+  questionViews.forEach(v=>{const cat=v.category||'Uncategorized';byCategory[cat]=(byCategory[cat]||0)+1});
+  const rows=Object.entries(byCategory).sort((a,b)=>b[1]-a[1]);
+  $('viewsByCategory').innerHTML=rows.length?rows.map(([c,n])=>`<div class="category-pill"><strong>${esc(c)}</strong><span>${n} view${n===1?'':'s'}</span></div>`).join(''):'<div class="empty">No question views recorded yet.</div>';
+}
+function renderGeneralFeedback(){
+  $('generalFeedbackList').innerHTML=generalFeedback.length?generalFeedback.map(f=>`<div class="feedback-row"><div><strong>${esc(f.message)}</strong><small>${esc(f.contact_email||'No email provided')} · ${esc(fmtDate(f.created_at))}</small></div></div>`).join(''):'<div class="empty">No feedback submitted yet.</div>';
+}
+function renderAll(){populateCategoryControls();renderOverview();renderQuestions();renderFeedback();renderFeedbackInsights();renderCategories();renderAnalytics();renderGeneralFeedback()}
 
 async function loadData(){
   setMessage('Loading dashboard…');
-  const [qRes,fRes,fsRes,lrRes]=await Promise.all([
+  const [qRes,fRes,fsRes,lrRes,asRes,qvRes,gfRes]=await Promise.all([
     db.from('questions').select('*').order('updated_at',{ascending:false}).limit(5000),
     db.from('feedback_events').select('feedback_event_id,question_id,vote,issue_tags,comment,app_version,question_version,processing_status,submitted_at').order('submitted_at',{ascending:false}).limit(1000),
     db.from('feedback_question_summary').select('*').limit(5000),
-    db.from('learning_response_events').select('learning_response_event_id,question_id,response,submitted_at').order('submitted_at',{ascending:false}).limit(5000)
+    db.from('learning_response_events').select('learning_response_event_id,question_id,response,submitted_at').order('submitted_at',{ascending:false}).limit(5000),
+    db.from('app_sessions').select('session_id,visit_count').limit(20000),
+    db.from('question_view_events').select('category').limit(20000),
+    db.from('general_feedback').select('feedback_id,message,contact_email,created_at,status').order('created_at',{ascending:false}).limit(200)
   ]);
   questions=qRes.error?[]:(qRes.data||[]);feedback=fRes.error?[]:(fRes.data||[]);
   feedbackSummary=fsRes.error?[]:(fsRes.data||[]);learningResponses=lrRes.error?[]:(lrRes.data||[]);
-  const errors=[qRes.error?.message,fRes.error?.message,fsRes.error?.message,lrRes.error?.message].filter(Boolean);
+  appSessions=asRes.error?[]:(asRes.data||[]);questionViews=qvRes.error?[]:(qvRes.data||[]);
+  generalFeedback=gfRes.error?[]:(gfRes.data||[]);
+  const errors=[qRes.error?.message,fRes.error?.message,fsRes.error?.message,lrRes.error?.message,asRes.error?.message,qvRes.error?.message,gfRes.error?.message].filter(Boolean);
   setMessage(errors.length?`Some data could not be loaded: ${errors.join(' | ')}`:`Loaded ${questions.length} questions and ${feedback.length} feedback items.`);
   renderAll();
   await loadQuestionSubmissions();
