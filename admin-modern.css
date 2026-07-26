@@ -21,7 +21,8 @@ table{background:var(--card)!important}thead th{background:var(--card-edge)!impo
 .mini-stats span{display:block;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .learning-category-row{display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:10px}
 .learning-category-row .progress-track.small{height:7px;margin:0}
-.preview-dialog{width:min(420px,calc(100% - 24px));max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.preview-dialog{width:min(420px,calc(100% - 24px));max-height:90vh;overflow:hidden}
+.preview-dialog[open]{display:flex;flex-direction:column}
 .preview-dialog .dialog-head{padding:18px 18px 0}
 .preview-frame-wrap{flex:1;overflow:auto;padding:16px}
 #previewFrame{width:100%;height:560px;border:0;border-radius:10px;background:var(--card)}
