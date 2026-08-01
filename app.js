@@ -48,6 +48,7 @@ const ANNOUNCEMENTS_URL=`${SUPABASE_URL}/rest/v1/announcements`;
 const FEEDBACK_URL=`${SUPABASE_URL}/functions/v1/submit-feedback`;
 const LEARNING_URL=`${SUPABASE_URL}/functions/v1/submit-learning-response`;
 const SUBMIT_QUESTION_URL=`${SUPABASE_URL}/functions/v1/submit-question`;
+const GOOD_VOTE_URL=`${SUPABASE_URL}/functions/v1/submit-good-vote`;
 const APP_SESSIONS_URL=`${SUPABASE_URL}/rest/v1/app_sessions`;
 const QUESTION_VIEW_EVENTS_URL=`${SUPABASE_URL}/rest/v1/question_view_events`;
 const GENERAL_FEEDBACK_URL=`${SUPABASE_URL}/rest/v1/general_feedback`;
@@ -73,8 +74,8 @@ async function trackSession(){
     }
   }catch(e){console.error('Session tracking failed',e)}
 }
-function trackQuestionView(category){
-  fetch(QUESTION_VIEW_EVENTS_URL,{method:'POST',headers:restHeaders,body:JSON.stringify({session_id:getSessionId(),category})}).catch(e=>console.error('Question view tracking failed',e));
+function trackQuestionView(category,questionId){
+  fetch(QUESTION_VIEW_EVENTS_URL,{method:'POST',headers:restHeaders,body:JSON.stringify({session_id:getSessionId(),category,question_id:questionId})}).catch(e=>console.error('Question view tracking failed',e));
 }
 function setBusy(buttons,busy){buttons.forEach(button=>{if(button)button.disabled=busy})}
 function resetAnswerControls(){
@@ -98,6 +99,9 @@ async function submitFeedback(q,vote,issueTags=[],comment=''){
 }
 async function submitLearning(q,response){
   return postJson(LEARNING_URL,{question_id:q.id,response,anonymous_session_id:getSessionId(),idempotency_key:crypto.randomUUID(),app_version:APP_VERSION,question_version:q.updated_at||APP_VERSION,website:''});
+}
+async function submitGoodVote(q){
+  return postJson(GOOD_VOTE_URL,{question_id:q.id,anonymous_session_id:getSessionId(),website:''});
 }
 
 async function fetchPublishedQuestions(){
@@ -225,7 +229,7 @@ function renderCategoryBanner(prefix,category){
   nameEl.textContent=category||'';
 }
 function nextQuestion(){
-  const pool=s.questions.filter(q=>(q.category||'').trim()===s.category);let cand=pool.filter(q=>!s.seen.has(q.id));if(!cand.length){s.seen.clear();cand=pool}const q=cand[Math.floor(Math.random()*cand.length)];s.current=q;s.seen.add(q.id);renderCategoryBanner('q',q.category);qText.textContent=q.question||'';resetAnswerControls();show('question');trackQuestionView(q.category)
+  const pool=s.questions.filter(q=>(q.category||'').trim()===s.category);let cand=pool.filter(q=>!s.seen.has(q.id));if(!cand.length){s.seen.clear();cand=pool}const q=cand[Math.floor(Math.random()*cand.length)];s.current=q;s.seen.add(q.id);renderCategoryBanner('q',q.category);qText.textContent=q.question||'';resetAnswerControls();show('question');trackQuestionView(q.category,q.id)
 }
 function randomQuestion(){
   s.category=s.categories[Math.floor(Math.random()*s.categories.length)];
@@ -272,7 +276,7 @@ async function handleLearning(responseValue,selectedButton){
 knewBtn.onclick=()=>handleLearning('Knew It',knewBtn);
 learningBtn.onclick=()=>handleLearning('Still Learning',learningBtn);
 
-goodBtn.onclick=async()=>{const q=s.current;if(!q)return;setBusy([goodBtn,badBtn],true);feedbackMessage.textContent='Saving…';try{await submitFeedback(q,1);goodBtn.classList.add('selected');feedbackMessage.textContent='Thank you. Feedback saved.'}catch(e){console.error('Feedback submit failed',e);feedbackMessage.textContent='Feedback could not be saved.';setBusy([goodBtn,badBtn],false)}};
+goodBtn.onclick=async()=>{const q=s.current;if(!q)return;setBusy([goodBtn,badBtn],true);feedbackMessage.textContent='Saving…';try{await submitGoodVote(q);goodBtn.classList.add('selected');feedbackMessage.textContent='Thank you. Feedback saved.'}catch(e){console.error('Good vote submit failed',e);feedbackMessage.textContent='Feedback could not be saved.';setBusy([goodBtn,badBtn],false)}};
 badBtn.onclick=()=>{if(!s.current)return;feedbackPanel.classList.remove('hidden');feedbackMessage.textContent=''};
 cancelFeedbackBtn.onclick=()=>feedbackPanel.classList.add('hidden');
 submitFeedbackBtn.onclick=async()=>{

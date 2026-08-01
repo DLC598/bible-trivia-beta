@@ -14,6 +14,7 @@ async function loadQuestionSubmissions(){
     $('submissionsMessage').textContent=`Loaded ${questionSubmissions.length} submission${questionSubmissions.length===1?'':'s'}.`;
   }
   renderQuestionSubmissions();
+  renderPriorityQueue();
 }
 
 function filteredSubmissions(){
@@ -31,7 +32,7 @@ function renderQuestionSubmissions(){
   $('submissionTotalMetric').textContent=questionSubmissions.length;
   $('submissionPendingMetric').textContent=pending;
   $('submissionApprovedMetric').textContent=questionSubmissions.filter(x=>x.status==='Approved').length;
-  $('submissionRejectedMetric').textContent=questionSubmissions.filter(x=>x.status==='Rejected').length;
+  $('submissionRejectedMetric').textContent=questionSubmissions.filter(x=>x.status==='Declined').length;
   const rows=filteredSubmissions();
   $('submissionsBody').innerHTML=rows.length?rows.map(item=>`<tr>
     <td>${esc(fmtDate(item.submitted_at))}</td>
@@ -59,7 +60,7 @@ function showSubmissionsView(){
 function nextQuestionId(){
   const numbers=questions.map(q=>String(q.id||'').match(/(\d+)$/)).filter(Boolean).map(match=>Number(match[1])).filter(Number.isFinite);
   const next=(numbers.length?Math.max(...numbers):0)+1;
-  return `BTQ-${String(next).padStart(4,'0')}`;
+  return `BTQ-${String(next).padStart(5,'0')}`;
 }
 
 function openSubmissionDialog(id){
@@ -75,7 +76,7 @@ function openSubmissionDialog(id){
   $('submissionReviewNote').value=item.review_note||'';
   $('submissionDialogStatus').textContent=item.status;
   $('approveSubmissionBtn').disabled=item.status==='Approved';
-  $('rejectSubmissionBtn').disabled=item.status==='Rejected';
+  $('rejectSubmissionBtn').disabled=item.status==='Declined';
   $('submissionDialog').showModal();
 }
 
@@ -131,29 +132,29 @@ async function approveSubmission(){
   $('submissionDialog').close();
   await loadData();
   await loadQuestionSubmissions();
-  showSubmissionsView();
   setMessage(`Submission approved and added to the Question Bank as Draft ${id}.`);
+  if(priorityQueueContext){advancePriorityQueue();}else{showSubmissionsView();}
 }
 
 async function rejectSubmission(){
   const id=$('submissionId').value;
-  if(!window.confirm('Reject this submitted question? It will remain in the submission history.'))return;
+  if(!window.confirm('Decline this submitted question? It will remain in the submission history.'))return;
   $('rejectSubmissionBtn').disabled=true;
-  $('submissionDialogMessage').textContent='Rejecting submission…';
-  const {error}=await db.from('question_submissions').update({...submissionPayload(),status:'Rejected',reviewed_at:new Date().toISOString()}).eq('submission_id',id);
-  if(error){$('submissionDialogMessage').textContent=`Could not reject: ${error.message}`;$('rejectSubmissionBtn').disabled=false;return;}
+  $('submissionDialogMessage').textContent='Declining submission…';
+  const {error}=await db.from('question_submissions').update({...submissionPayload(),status:'Declined',reviewed_at:new Date().toISOString()}).eq('submission_id',id);
+  if(error){$('submissionDialogMessage').textContent=`Could not decline: ${error.message}`;$('rejectSubmissionBtn').disabled=false;return;}
   $('submissionDialog').close();
   await loadQuestionSubmissions();
-  showSubmissionsView();
-  setMessage('Submission rejected and retained in the review history.');
+  setMessage('Submission declined and retained in the review history.');
+  if(priorityQueueContext){advancePriorityQueue();}else{showSubmissionsView();}
 }
 
 $('navSubmissions').onclick=showSubmissionsView;
 $('submissionSearch').oninput=renderQuestionSubmissions;
 $('submissionStatusFilter').onchange=renderQuestionSubmissions;
 $('refreshSubmissionsBtn').onclick=loadQuestionSubmissions;
-$('closeSubmissionDialog').onclick=()=>$('submissionDialog').close();
-$('cancelSubmissionDialog').onclick=()=>$('submissionDialog').close();
+$('closeSubmissionDialog').onclick=()=>{priorityQueueContext=false;$('submissionDialog').close();};
+$('cancelSubmissionDialog').onclick=()=>{priorityQueueContext=false;$('submissionDialog').close();};
 $('saveSubmissionBtn').onclick=saveSubmissionEdits;
 $('approveSubmissionBtn').onclick=approveSubmission;
 $('rejectSubmissionBtn').onclick=rejectSubmission;

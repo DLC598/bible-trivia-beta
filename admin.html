@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Bible Trivia Studio</title>
-  <link rel="stylesheet" href="admin.css?v=1.4">
-  <link rel="stylesheet" href="admin-review.css?v=1.6">
-  <link rel="stylesheet" href="admin-modern.css?v=2.5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=1.5">
+  <link rel="stylesheet" href="admin-modern.css?v=3.1">
 </head>
 <body>
   <section id="loginView" class="login-page">
@@ -29,12 +31,14 @@
       <div class="brand"><div class="brand-mark">📖</div><div><strong>BIBLE TRIVIA</strong><span>STUDIO</span></div></div>
       <nav>
         <button class="nav-item active" data-view="overview">⌂ <span>Dashboard</span></button>
+        <button class="nav-item" data-view="priority">⚡ <span>Priority Queue</span><b id="priorityBadge" class="badge">0</b></button>
         <button class="nav-item" data-view="questions">▤ <span>Question Bank</span></button>
         <button class="nav-item" id="navSubmissions">✉ <span>Submissions</span><b id="submissionBadge" class="badge">0</b></button>
         <button class="nav-item" id="navReview">✓ <span>Review Questions</span><b id="reviewBadge" class="badge">0</b></button>
         <button class="nav-item" id="navAddQuestion">＋ <span>Add Question</span></button>
         <button class="nav-item" id="navImport">⇧ <span>Import Questions</span></button>
         <button class="nav-item" data-view="categories">◇ <span>Categories</span></button>
+        <button class="nav-item" data-view="coverage">✦ <span>Scripture Coverage</span></button>
         <button class="nav-item" data-view="feedback">● <span>Feedback</span><b id="feedbackBadge" class="badge">0</b></button>
       </nav>
       <div class="app-status">
@@ -57,7 +61,7 @@
           <article><span>Total Questions</span><strong id="totalQuestionsMetric">0</strong><small>Database question bank</small></article>
           <article><span>Reviewed</span><strong id="reviewedMetric">0</strong><small id="reviewedPercentText">0% complete</small></article>
           <article><span>Remaining</span><strong id="remainingMetric">0</strong><small>Not yet marked reviewed</small></article>
-          <article><span>Needs More Work</span><strong id="moreWorkMetric">0</strong><small>Flagged editorial queue</small></article>
+          <article><span>Flagged for Review</span><strong id="moreWorkMetric">0</strong><small>Published questions with an open flag</small></article>
         </div>
 
         <section class="panel review-launch">
@@ -84,7 +88,7 @@
       </section>
 
       <section id="questionsView" class="view hidden">
-        <div class="page-tools"><div><input id="questionSearch" type="search" placeholder="Search question, answer, ID, or reference"><select id="questionCategoryFilter"><option value="all">All categories</option></select><select id="questionStatusFilter"><option value="all">All publication statuses</option><option>Published</option><option>Draft</option><option>Retired</option></select><select id="questionReviewFilter"><option value="all">All review statuses</option><option value="unreviewed">Unreviewed</option><option value="reviewed">Reviewed</option><option value="needs-work">Needs More Work</option></select></div><div class="tool-buttons"><button id="questionsReviewBtn" class="secondary">Start Review</button><button id="questionsImportBtn" class="secondary">Import</button><button id="addQuestionBtn">+ Add Question</button></div></div>
+        <div class="page-tools"><div><input id="questionSearch" type="search" placeholder="Search question, answer, ID, or reference"><select id="questionCategoryFilter"><option value="all">All categories</option></select><select id="questionStatusFilter"><option value="all">All publication statuses</option><option>Published</option><option>Draft</option><option>Retired</option><option>Removed</option></select><select id="questionReviewFilter"><option value="all">All review statuses</option><option value="unreviewed">Needs Review</option><option value="reviewed">Reviewed</option></select></div><div class="tool-buttons"><button id="questionsReviewBtn" class="secondary">Start Review</button><button id="questionsImportBtn" class="secondary">Import</button><button id="addQuestionBtn">+ Add Question</button></div></div>
         <section class="panel"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Question</th><th>Category</th><th>Difficulty</th><th>Publication</th><th>Review</th><th>Updated</th><th></th></tr></thead><tbody id="questionsBody"></tbody></table></div></section>
       </section>
 
@@ -93,9 +97,9 @@
           <article><span>Total Submissions</span><strong id="submissionTotalMetric">0</strong><small>All public submissions</small></article>
           <article><span>Pending</span><strong id="submissionPendingMetric">0</strong><small>Waiting for review</small></article>
           <article><span>Approved</span><strong id="submissionApprovedMetric">0</strong><small>Added to question bank</small></article>
-          <article><span>Rejected</span><strong id="submissionRejectedMetric">0</strong><small>Retained in history</small></article>
+          <article><span>Declined</span><strong id="submissionRejectedMetric">0</strong><small>Retained in history</small></article>
         </div>
-        <div class="page-tools"><div><input id="submissionSearch" type="search" placeholder="Search submitted question, answer, or Scripture"><select id="submissionStatusFilter"><option value="all">All statuses</option><option>Pending</option><option>Under Review</option><option>Approved</option><option>Rejected</option></select></div><div class="tool-buttons"><button id="refreshSubmissionsBtn" class="secondary">Refresh Submissions</button></div></div>
+        <div class="page-tools"><div><input id="submissionSearch" type="search" placeholder="Search submitted question, answer, or Scripture"><select id="submissionStatusFilter"><option value="all">All statuses</option><option>Pending</option><option>Under Review</option><option>Approved</option><option>Declined</option></select></div><div class="tool-buttons"><button id="refreshSubmissionsBtn" class="secondary">Refresh Submissions</button></div></div>
         <p id="submissionsMessage" class="message" aria-live="polite"></p>
         <section class="panel"><div class="table-wrap"><table><thead><tr><th>Submitted</th><th>Question / Answer</th><th>Category</th><th>Difficulty</th><th>Scripture</th><th>Status</th><th></th></tr></thead><tbody id="submissionsBody"></tbody></table></div></section>
       </section>
@@ -113,6 +117,76 @@
       </section>
 
       <section id="categoriesView" class="view hidden"><section class="panel"><div class="panel-head"><div><h2>Category Management</h2><p>Review category totals and banner assignments.</p></div></div><div id="categoriesGrid" class="categories-grid"></div></section></section>
+
+      <section id="coverageView" class="view hidden">
+        <section class="panel">
+          <div class="panel-head"><div><h2>Scripture Coverage</h2><p>How Published questions are distributed across the 8 sections of the Bible.</p></div></div>
+          <div id="coverageBars" class="coverage-bars"></div>
+          <p id="coverageUnparsed" class="muted"></p>
+          <ul id="coverageUnparsedExamples" class="coverage-unparsed-list"></ul>
+        </section>
+      </section>
+
+      <section id="priorityView" class="view hidden">
+        <div class="priority-tabs">
+          <button type="button" class="priority-tab active" data-tab="all">All Questions</button>
+          <button type="button" class="priority-tab" data-tab="submission">Submissions</button>
+          <button type="button" class="priority-tab" data-tab="needs-attention">Needs Attention</button>
+          <button type="button" class="priority-tab" data-tab="duplicate">Duplicates</button>
+          <button type="button" class="priority-tab" data-tab="ai">AI Flagged</button>
+          <button type="button" class="priority-tab" data-tab="baseline">Unreviewed</button>
+        </div>
+        <div id="duplicateScanBar" class="hidden"><button type="button" id="scanDuplicatesBtn" class="secondary">Scan for Duplicates</button><span id="duplicateScanMessage" class="message"></span></div>
+        <div id="duplicatePairs" class="hidden"></div>
+        <section id="priorityTableWrap" class="panel"><div class="table-wrap"><table><thead><tr>
+          <th class="priority-sort" data-sort="type">Type</th>
+          <th class="priority-sort" data-sort="id">ID</th>
+          <th class="priority-sort" data-sort="title">Question / Submission</th>
+          <th class="priority-sort" data-sort="category">Category</th>
+          <th class="priority-sort" data-sort="difficulty">Difficulty</th>
+          <th class="priority-sort" data-sort="status">Status</th>
+          <th class="priority-sort" data-sort="review">Review</th>
+          <th class="priority-sort" data-sort="score">Score</th>
+          <th>Flags</th>
+          <th class="priority-sort" data-sort="views">Shown</th>
+          <th class="priority-sort" data-sort="good">Good Q</th>
+          <th class="priority-sort" data-sort="updated">Updated</th>
+          <th></th>
+        </tr></thead><tbody id="priorityBody"></tbody></table></div></section>
+      </section>
+
+      <section id="editorView" class="view hidden editor-view">
+        <form id="questionForm">
+          <div class="page-tools editor-toolbar">
+            <div><p class="eyebrow">QUESTION EDITOR</p><h1 id="dialogTitle">Add Question</h1><p id="editorQueueText" class="editor-queue-text"></p></div>
+            <div class="tool-buttons"><button type="button" id="previousQuestionBtn" class="secondary">← Previous</button><button type="button" id="deleteQuestionBtn" class="danger hidden">Remove Question</button><button type="button" id="cancelDialog" class="secondary">Close</button><button type="submit" id="saveQuestionBtn">Save</button><button type="button" id="saveNextBtn">Save &amp; Next Review →</button></div>
+          </div>
+          <input id="originalQuestionId" type="hidden">
+          <div class="editor-columns">
+            <aside class="panel editor-demographics">
+              <h2>Demographics &amp; History</h2>
+              <div id="editorStatsGrid" class="editor-stats-grid"></div>
+              <div id="editorReviewStatus" class="editor-review-status"></div>
+              <h3>Feedback History</h3>
+              <div id="editorFeedbackHistory" class="editor-feedback-history"></div>
+            </aside>
+            <section class="panel editor-form-panel">
+              <div class="form-grid"><label>Question ID<input id="questionId" required placeholder="BTQ-00001"></label><label>Category<select id="questionCategory" required></select></label><label>Difficulty<select id="questionDifficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label><label>Publication Status<select id="questionStatus"><option>Draft</option><option>Published</option><option>Retired</option></select></label></div>
+              <label>Question<textarea id="questionText" required></textarea></label>
+              <label>Answer<textarea id="answerText" required></textarea></label>
+              <label>Scripture Reference<input id="referenceText" placeholder="Matthew 5:1–12"></label>
+              <label>Tags<input id="tagsText" placeholder="Comma-separated, e.g. parable, forgiveness"></label>
+              <label>Passage Text<textarea id="passageText" class="passage-text" placeholder="Paste the Scripture passage here. This is private editorial content unless later added to the player experience."></textarea></label>
+              <label>Internal Notes<textarea id="internalNotes" placeholder="Private notes, concerns, source details, or revision reminders."></textarea></label>
+            </section>
+            <aside class="panel editor-preview-panel">
+              <h2>Live Preview</h2>
+              <p class="editor-queue-text">Updates as you type — exactly what a player sees.</p>
+              <div class="preview-frame-wrap"><iframe id="previewFrame" title="Question preview"></iframe></div>
+            </aside>
+          </div>
+        </form>
+      </section>
     </main>
   </div>
 
@@ -122,7 +196,7 @@
       <input id="submissionId" type="hidden">
       <div class="dialog-status-row"><span>Status:</span><strong id="submissionDialogStatus">Pending</strong></div>
       <div class="submission-dialog-grid">
-        <label>Question Bank ID<input id="submissionQuestionId" placeholder="BTQ-0001"></label>
+        <label>Question Bank ID<input id="submissionQuestionId" placeholder="BTQ-00001"></label>
         <label>Category<select id="submissionCategory"><option>Doctrine</option><option>Geography</option><option>Gospels</option><option>History</option><option>People</option><option>Writings</option></select></label>
         <label>Difficulty<select id="submissionDifficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label>
         <label>Scripture Reference<input id="submissionReference" placeholder="1 Peter 1:22"></label>
@@ -131,30 +205,8 @@
         <label class="wide">Internal Review Note<textarea id="submissionReviewNote" placeholder="Optional private editorial note"></textarea></label>
       </div>
       <p id="submissionDialogMessage" class="submission-dialog-message" aria-live="polite"></p>
-      <div class="dialog-actions submission-actions"><button type="button" id="rejectSubmissionBtn">Reject</button><button type="button" id="saveSubmissionBtn" class="secondary">Save Edits</button><span class="action-spacer"></span><button type="button" id="cancelSubmissionDialog" class="secondary">Close</button><button type="button" id="approveSubmissionBtn">Approve & Add as Draft</button></div>
+      <div class="dialog-actions submission-actions"><button type="button" id="rejectSubmissionBtn">Decline</button><button type="button" id="saveSubmissionBtn" class="secondary">Save Edits</button><span class="action-spacer"></span><button type="button" id="cancelSubmissionDialog" class="secondary">Close</button><button type="button" id="approveSubmissionBtn">Approve & Add as Draft</button></div>
     </div>
-  </dialog>
-
-  <dialog id="questionDialog" class="question-dialog">
-    <form id="questionForm" method="dialog">
-      <div class="dialog-head"><div><p class="eyebrow">QUESTION EDITOR</p><h2 id="dialogTitle">Add Question</h2><p id="editorQueueText" class="editor-queue-text"></p></div><button type="button" id="closeDialog" class="icon-btn">×</button></div>
-      <div class="editor-body">
-      <input id="originalQuestionId" type="hidden">
-      <div class="form-grid"><label>Question ID<input id="questionId" required placeholder="BTQ-0001"></label><label>Category<select id="questionCategory" required></select></label><label>Difficulty<select id="questionDifficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label><label>Publication Status<select id="questionStatus"><option>Draft</option><option>Published</option><option>Retired</option></select></label></div>
-      <label>Question<textarea id="questionText" required></textarea></label>
-      <label>Answer<textarea id="answerText" required></textarea></label>
-      <label>Scripture Reference<input id="referenceText" placeholder="Matthew 5:1–12"></label>
-      <label>Passage Text<textarea id="passageText" class="passage-text" placeholder="Paste the Scripture passage here. This is private editorial content unless later added to the player experience."></textarea></label>
-      <label>Internal Notes<textarea id="internalNotes" placeholder="Private notes, concerns, source details, or revision reminders."></textarea></label>
-      <fieldset class="review-box"><legend>Editorial Review</legend><label class="check-row"><input id="questionReviewed" type="checkbox"><span><strong>Reviewed</strong><small>I have checked this question, answer, reference, and passage.</small></span></label><label class="check-row warning-check"><input id="questionNeedsWork" type="checkbox"><span><strong>Needs More Work</strong><small>Keep this question at the front of the review queue.</small></span></label><p id="reviewedDateText" class="review-date"></p></fieldset>
-      </div>
-      <div class="dialog-actions editor-actions"><button type="button" id="previewQuestionBtn" class="secondary">👁 Preview</button><button type="button" id="previousQuestionBtn" class="secondary">← Previous</button><button type="button" id="deleteQuestionBtn" class="danger hidden">Delete Question</button><span class="action-spacer"></span><button type="button" id="cancelDialog" class="secondary">Close</button><button type="submit" id="saveQuestionBtn">Save</button><button type="button" id="saveNextBtn">Save & Next Review →</button></div>
-    </form>
-  </dialog>
-
-  <dialog id="previewDialog" class="preview-dialog">
-    <div class="dialog-head"><div><p class="eyebrow">PLAYER PREVIEW</p><h2>Question Preview</h2><p class="editor-queue-text">Shows the live, unsaved editor fields exactly as a player would see them.</p></div><button type="button" id="closePreviewDialog" class="icon-btn">×</button></div>
-    <div class="preview-frame-wrap"><iframe id="previewFrame" title="Question preview"></iframe></div>
   </dialog>
 
   <dialog id="importDialog" class="import-dialog">
@@ -177,10 +229,12 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="admin-core.js?v=1.2"></script>
-  <script src="admin-questions.js?v=1.1"></script>
+  <script src="admin-core.js?v=1.8"></script>
+  <script src="admin-coverage.js?v=1.0"></script>
+  <script src="admin-priority.js?v=1.1"></script>
+  <script src="admin-questions.js?v=1.6"></script>
   <script src="admin-feedback.js?v=1.1"></script>
   <script src="admin-import.js?v=1.0"></script>
-  <script src="admin-submissions.js?v=2.1"></script>
+  <script src="admin-submissions.js?v=2.4"></script>
 </body>
 </html>
