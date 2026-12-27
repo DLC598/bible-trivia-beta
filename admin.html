@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css?v=1.5">
-  <link rel="stylesheet" href="admin-modern.css?v=3.1">
+  <link rel="stylesheet" href="admin-modern.css?v=4.0">
 </head>
 <body>
   <section id="loginView" class="login-page">
@@ -88,8 +88,9 @@
       </section>
 
       <section id="questionsView" class="view hidden">
-        <div class="page-tools"><div><input id="questionSearch" type="search" placeholder="Search question, answer, ID, or reference"><select id="questionCategoryFilter"><option value="all">All categories</option></select><select id="questionStatusFilter"><option value="all">All publication statuses</option><option>Published</option><option>Draft</option><option>Retired</option><option>Removed</option></select><select id="questionReviewFilter"><option value="all">All review statuses</option><option value="unreviewed">Needs Review</option><option value="reviewed">Reviewed</option></select></div><div class="tool-buttons"><button id="questionsReviewBtn" class="secondary">Start Review</button><button id="questionsImportBtn" class="secondary">Import</button><button id="addQuestionBtn">+ Add Question</button></div></div>
-        <section class="panel"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Question</th><th>Category</th><th>Difficulty</th><th>Publication</th><th>Review</th><th>Updated</th><th></th></tr></thead><tbody id="questionsBody"></tbody></table></div></section>
+        <div class="page-tools"><div><input id="questionSearch" type="search" placeholder="Search question, answer, ID, or reference"><select id="questionCategoryFilter"><option value="all">All categories</option></select><select id="questionStatusFilter"><option value="all">All publication statuses</option><option>Published</option><option>Draft</option><option>Retired</option><option>Removed</option></select><select id="questionReviewFilter"><option value="all">All review statuses</option><option value="unreviewed">Needs Review</option><option value="reviewed">Reviewed</option></select><button type="button" id="titusFilterBtn" class="priority-tab pill-toggle">Draft — Titus</button></div><div class="tool-buttons"><button id="questionsReviewBtn" class="secondary">Start Review</button><button id="questionsImportBtn" class="secondary">Import</button><button id="addQuestionBtn">+ Add Question</button></div></div>
+        <div id="questionsBulkBar" class="bulk-bar hidden" aria-live="polite"></div>
+        <section class="panel"><div class="table-wrap"><table><thead><tr><th class="select-col"><span class="sr-only">Select</span></th><th>ID</th><th>Question</th><th>Category</th><th>Difficulty</th><th>Publication</th><th>Review</th><th>Updated</th><th></th></tr></thead><tbody id="questionsBody"></tbody></table></div><div id="questionsMore" class="table-more"></div></section>
       </section>
 
       <section id="submissionsView" class="view hidden">
@@ -112,8 +113,15 @@
             <div><h3>Most Total Feedback</h3><div id="feedbackInsightsTotal" class="feedback-list"></div></div>
           </div>
         </section>
-        <div class="page-tools"><div><input id="feedbackSearch" type="search" placeholder="Search question ID, tag, or comment"><select id="voteFilter"><option value="all">All votes</option><option value="1">Positive</option><option value="-1">Needs Attention</option></select><select id="statusFilter"><option value="all">All statuses</option><option>New</option><option>Under Review</option><option>Revision Planned</option><option>Resolved</option><option>Dismissed</option></select></div></div>
+        <div class="priority-tabs triage-tabs">
+          <button type="button" class="priority-tab triage-tab" data-triage="new">New</button>
+          <button type="button" class="priority-tab triage-tab" data-triage="needs-dan">Needs Dan <b id="needsDanBadge" class="badge">0</b></button>
+          <button type="button" class="priority-tab triage-tab" data-triage="titus-resolved">Titus Resolved</button>
+          <button type="button" class="priority-tab triage-tab active" data-triage="all">All</button>
+        </div>
+        <div class="page-tools"><div><input id="feedbackSearch" type="search" placeholder="Search question ID, tag, or comment"><select id="voteFilter"><option value="all">All votes</option><option value="1">Positive</option><option value="-1">Needs Attention</option></select><select id="statusFilter"><option value="all">All statuses</option><option>New</option><option>Under Review</option><option>Revision Planned</option><option>Resolved</option><option>Dismissed</option><option value="Titus_In_Progress">Titus: In Progress</option><option value="Titus_Resolved">Titus Resolved</option><option value="Needs_Dan">Needs Dan</option></select></div></div>
         <section class="panel"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Question</th><th>Vote</th><th>Issues</th><th>Comment</th><th>Status</th><th></th></tr></thead><tbody id="feedbackBody"></tbody></table></div></section>
+        <section class="panel general-triage"><div class="panel-head"><div><h2>General Feedback</h2><p>Messages from the Information page, filtered by the tab above</p></div></div><p id="generalTriageNote" class="muted hidden">Statuses for general feedback can be changed here once the proposed database migration is applied.</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Message</th><th>Contact</th><th>Status</th></tr></thead><tbody id="generalTriageBody"></tbody></table></div></section>
       </section>
 
       <section id="categoriesView" class="view hidden"><section class="panel"><div class="panel-head"><div><h2>Category Management</h2><p>Review category totals and banner assignments.</p></div></div><div id="categoriesGrid" class="categories-grid"></div></section></section>
@@ -135,10 +143,13 @@
           <button type="button" class="priority-tab" data-tab="duplicate">Duplicates</button>
           <button type="button" class="priority-tab" data-tab="ai">AI Flagged</button>
           <button type="button" class="priority-tab" data-tab="baseline">Unreviewed</button>
+          <button type="button" class="priority-tab" data-tab="titus">Draft — Titus</button>
         </div>
+        <div id="priorityBulkBar" class="bulk-bar hidden" aria-live="polite"></div>
         <div id="duplicateScanBar" class="hidden"><button type="button" id="scanDuplicatesBtn" class="secondary">Scan for Duplicates</button><span id="duplicateScanMessage" class="message"></span></div>
         <div id="duplicatePairs" class="hidden"></div>
         <section id="priorityTableWrap" class="panel"><div class="table-wrap"><table><thead><tr>
+          <th class="select-col"><span class="sr-only">Select</span></th>
           <th class="priority-sort" data-sort="type">Type</th>
           <th class="priority-sort" data-sort="id">ID</th>
           <th class="priority-sort" data-sort="title">Question / Submission</th>
@@ -152,7 +163,7 @@
           <th class="priority-sort" data-sort="good">Good Q</th>
           <th class="priority-sort" data-sort="updated">Updated</th>
           <th></th>
-        </tr></thead><tbody id="priorityBody"></tbody></table></div></section>
+        </tr></thead><tbody id="priorityBody"></tbody></table></div><div id="priorityMore" class="table-more"></div></section>
       </section>
 
       <section id="editorView" class="view hidden editor-view">
@@ -177,6 +188,9 @@
               <label>Scripture Reference<input id="referenceText" placeholder="Matthew 5:1–12"></label>
               <label>Tags<input id="tagsText" placeholder="Comma-separated, e.g. parable, forgiveness"></label>
               <label>Passage Text<textarea id="passageText" class="passage-text" placeholder="Paste the Scripture passage here. This is private editorial content unless later added to the player experience."></textarea></label>
+              <label>Explanation<textarea id="explanationText" placeholder="Optional 1–2 sentence context note shown with the answer."></textarea></label>
+              <label>Translation<input id="translationText" placeholder="ESV"></label>
+              <p id="optionalFieldsNote" class="muted hidden">Explanation and Translation can be saved once the proposed database migration is applied.</p>
               <label>Internal Notes<textarea id="internalNotes" placeholder="Private notes, concerns, source details, or revision reminders."></textarea></label>
             </section>
             <aside class="panel editor-preview-panel">
@@ -227,14 +241,15 @@
     </div>
   </dialog>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="admin-core.js?v=1.8"></script>
-  <script src="admin-coverage.js?v=1.0"></script>
-  <script src="admin-priority.js?v=1.1"></script>
-  <script src="admin-questions.js?v=1.6"></script>
-  <script src="admin-feedback.js?v=1.1"></script>
-  <script src="admin-import.js?v=1.0"></script>
-  <script src="admin-submissions.js?v=2.4"></script>
+  <!-- supabase-js pinned to 2.121.0 and served from this site (vendor/). The Excel reader is loaded only when Import opens. -->
+  <script src="vendor/supabase-js-2.121.0.js"></script>
+  <script src="admin-logic.js?v=1.0"></script>
+  <script src="admin-core.js?v=2.0"></script>
+  <script src="admin-coverage.js?v=2.0"></script>
+  <script src="admin-questions.js?v=2.0"></script>
+  <script src="admin-priority.js?v=2.0"></script>
+  <script src="admin-feedback.js?v=2.0"></script>
+  <script src="admin-import.js?v=2.0"></script>
+  <script src="admin-submissions.js?v=3.0"></script>
 </body>
 </html>

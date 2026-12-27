@@ -1,7 +1,8 @@
 .screen-kicker{position:relative;margin:2px 0 6px;color:var(--kicker-brown);font-family:var(--font-display);font-weight:700;font-size:clamp(1.05rem,4vw,1.3rem);letter-spacing:.1em;text-align:center;text-transform:uppercase}
 .category-banner{position:relative;margin:calc(-1 * clamp(16px,4vw,26px)) calc(-1 * clamp(16px,4vw,26px)) 10px;border-radius:15px 15px 0 0;overflow:hidden;box-shadow:0 4px 10px rgba(51,65,92,.16)}
 .banner-img{display:block;width:100%;height:auto;aspect-ratio:1536/1024;object-fit:cover}
-.banner-shield{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);width:32%;aspect-ratio:1/1;object-fit:contain;filter:drop-shadow(0 5px 10px rgba(0,0,0,.35))}
+.category-banner picture{display:block}
+.banner-shield{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);width:32%;height:auto;aspect-ratio:1/1;object-fit:contain;filter:drop-shadow(0 5px 10px rgba(0,0,0,.35))}
 .banner-category-name{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:rgba(255,255,255,.92);padding:.28em 1em;border-radius:999px;color:#33415C;font-family:var(--font-display);font-weight:700;font-size:clamp(1rem,4.2vw,1.5rem);white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);letter-spacing:.01em}
 .question-frame,.answer-panel,.scripture-panel{position:relative;border:1px solid var(--panel-border);border-radius:14px;background:var(--panel-gradient);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 4px 10px rgba(51,65,92,.12)}
 .question-frame{margin-top:4px;padding:14px}
@@ -12,6 +13,13 @@
 .scripture-panel{margin-top:4px;padding:6px 12px;text-align:center}
 .scripture-panel span{display:block;color:var(--kicker-brown);font-family:var(--font-display);font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
 .scripture-panel p{margin:4px 0 0;font-size:1rem;font-weight:700}
+/* ESV citation: the quote is clipped to three lines (two on short phones); a tap shows all of it. */
+.scripture-panel .passage{-webkit-appearance:none;appearance:none;display:block;width:100%;margin:3px 0 0;padding:0;border:0;background:none;color:var(--ink);font:italic 400 .95rem/1.3 var(--font-body);text-align:center;cursor:pointer}
+.passage-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.scripture-panel.open .passage-text,.scripture-panel.open .explanation{display:block;-webkit-line-clamp:unset}
+@media(max-height:820px){.passage-text{-webkit-line-clamp:2}}
+.scripture-panel .passage:focus-visible{outline:2px solid rgba(51,65,92,.35);outline-offset:2px;border-radius:4px}
+.scripture-panel .explanation{cursor:pointer;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:3px 0 0;color:var(--muted);font:400 .86rem/1.3 var(--font-body)}
 .row-label{position:relative;margin:0 0 4px;color:var(--row-label-brown);font-family:var(--font-display);font-weight:700;font-size:clamp(.95rem,3.6vw,1.15rem);letter-spacing:.06em;text-align:center;text-transform:uppercase}
 .learning-check,.rating-check{position:relative;margin:4px 0;padding:10px;background:var(--panel-gradient);border:1px solid var(--panel-border);border-radius:14px;text-align:center;box-shadow:inset 0 1px rgba(255,255,255,.6),0 4px 9px rgba(51,65,92,.12)}
 .learning-actions,.feedback-actions{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -73,6 +81,9 @@
   .answer-question{margin-bottom:4px}
   .answer-panel{padding:8px 10px}
   .scripture-panel{margin-top:3px;padding:4px 8px}
+  .scripture-panel .passage{font-size:.88rem}
+  .passage-text{-webkit-line-clamp:1}
+  .scripture-panel .explanation{-webkit-line-clamp:1;font-size:.8rem}
   .row-label{margin-bottom:3px}
   .learning-check,.rating-check{margin:2px 0;padding:6px 10px}
   .learning-actions button,.feedback-actions button{min-height:36px}

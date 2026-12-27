@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bible Trivia — Get the App</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
+  /* Self-hosted fonts (SIL Open Font License), same files as the app. */
+  @font-face{font-family:'Cinzel';font-style:normal;font-weight:600 700;font-display:swap;src:url(assets/fonts/cinzel-latin.woff2) format('woff2')}
+  @font-face{font-family:'EB Garamond';font-style:normal;font-weight:400 500;font-display:swap;src:url(assets/fonts/eb-garamond-latin.woff2) format('woff2')}
+  @font-face{font-family:'EB Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/eb-garamond-italic-latin.woff2) format('woff2')}
   :root{
     --ink:#33415C;
     --muted:#5A6B85;
@@ -332,12 +333,12 @@
   <div class="divider"><span>&#10022;</span></div>
 
   <div class="shield-strip">
-    <img src="assets/shields/doctrine.png" alt="">
-    <img src="assets/shields/geography.png" alt="">
-    <img src="assets/shields/gospels.png" alt="">
-    <img src="assets/shields/history.png" alt="">
-    <img src="assets/shields/people.png" alt="">
-    <img src="assets/shields/writings.png" alt="">
+    <picture><source srcset="assets/shields/doctrine-120.webp" type="image/webp"><img src="assets/shields/doctrine-120.png" alt="" width="44" height="44" loading="lazy" decoding="async"></picture>
+    <picture><source srcset="assets/shields/geography-120.webp" type="image/webp"><img src="assets/shields/geography-120.png" alt="" width="44" height="44" loading="lazy" decoding="async"></picture>
+    <picture><source srcset="assets/shields/gospels-120.webp" type="image/webp"><img src="assets/shields/gospels-120.png" alt="" width="44" height="44" loading="lazy" decoding="async"></picture>
+    <picture><source srcset="assets/shields/history-120.webp" type="image/webp"><img src="assets/shields/history-120.png" alt="" width="44" height="44" loading="lazy" decoding="async"></picture>
+    <picture><source srcset="assets/shields/people-120.webp" type="image/webp"><img src="assets/shields/people-120.png" alt="" width="44" height="44" loading="lazy" decoding="async"></picture>
+    <picture><source srcset="assets/shields/writings-120.webp" type="image/webp"><img src="assets/shields/writings-120.png" alt="" width="44" height="44" loading="lazy" decoding="async"></picture>
   </div>
 
   <footer>Bible Trivia · Scripture-based trivia · No ads, no accounts</footer>
