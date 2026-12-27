@@ -9,8 +9,12 @@ A Scripture-learning app with an editorial admin tool ("the Studio") behind it. 
 
 Static site — plain HTML/CSS/vanilla JS, no build step, no framework. Hosted on GitHub Pages, deployed automatically on every push to `main`.
 
-- `index.html` / `app.js` / `style.css` / `learning.css` — the public app
-- `admin.html` + `admin-core.js`, `admin-questions.js`, `admin-feedback.js`, `admin-import.js`, `admin-submissions.js` — the Studio
+- `index.html` / `core.js` / `app.js` / `style.css` / `learning.css` — the public app (`core.js` holds the small pure helpers that the tests check)
+- `sw.js` — offline support for the public app's own files (network first for pages, scripts and styles; saved copy first for images and fonts). Bump `VERSION` in it when an image or font is replaced under the same file name.
+- `assets/shields/*-120|216|384.webp` (+ `.png` fallbacks) and `assets/banners/*-1170.webp|jpg` — right-sized images the app uses. The 600 px shield PNGs and full-size banner JPGs are kept as masters.
+- `assets/fonts/` — self-hosted Cinzel and EB Garamond (SIL Open Font License, see `OFL-*.txt`)
+- `admin.html` + `admin-logic.js` (pure rules, tested), `admin-core.js` (loading and rendering), `admin-questions.js`, `admin-priority.js`, `admin-feedback.js`, `admin-import.js`, `admin-submissions.js`, `admin-coverage.js`, `admin.css`, `admin-modern.css` — the Studio
+- `vendor/` — supabase-js 2.121.0 and SheetJS 0.18.5, served from this site (licences included). The Studio loads SheetJS only when the Import window opens.
 - `data/questions.json` — a point-in-time export/backup artifact only. **Not live data** — Supabase is the source of truth for everything.
 
 Backend is Supabase (project ref `crmywofbrznzgxibdevr`), accessed via the Supabase JS client (Studio) and three public Edge Functions (public app).
@@ -64,6 +68,22 @@ Public submissions always go through human review before becoming live — see `
 - Clarity over cleverness — direct, naturally-worded questions over clever ones.
 - Human editorial judgment is a feature. Every review-state, Draft/Published/Retired, and no-auto-publish choice in the schema protects this.
 - Target audience: churches, Bible classes, individual Christians, families, serious Bible students — not a mass-market entertainment app.
+
+## Automated tests
+
+`node --test tests/core.test.js` runs the logic tests with no packages (Node 18+).
+`tests/app-smoke.cjs` is an optional page-level check of the real page against sample data (`tests/sample-mode.js`); it needs `npm i jsdom@24` first and is not part of the site.
+
+`node tests/logic.test.js` runs the Studio's logic tests with no packages.
+`tests/studio-smoke.cjs` is an optional page-level check of the real `admin.html` against an in-memory sample backend (`tests/fake-supabase.js`, `tests/sample-data.js`); it needs `npm i --no-save jsdom@24`.
+
+## Studio loading and saving
+
+The Studio reads each table once per sign-in, in pages of 1,000 rows so the server's row cap never cuts a list short, and asks only for the columns it shows. After a save, removal, review, status change, publish or submission decision it updates just the changed rows in memory instead of reloading everything; only "Keep This — Remove Other" on a duplicate pair still reloads all data, because the database moves history between questions. If a part fails to load, its figures show "—" and the message says which part, instead of showing 0. Optional columns (`explanation`, `translation`, `created_by`, the triage columns) are used when they exist; if the database does not have them yet, the Studio leaves them out and remembers that for 6 hours or until sign-out.
+
+## Saved questions on the device
+
+The public app saves the published questions in the browser (`bibleTriviaQuestionCache`) and shows them at once on the next visit. In the background it asks for one row to compare the published count and newest `updated_at`; if either changed, or the saved copy is over a day old, it downloads the bank again. If the database is paused or the phone is offline, the saved copy keeps the app working; with nothing saved, the player sees a Try Again button.
 
 ## Testing checklist
 
