@@ -39,7 +39,7 @@ Loaded via Google Fonts. This pairing is confirmed final — no change planned.
 | Border | `#E2E6EC` | Card borders — light cool gray, not warm tan |
 | Shadow | `rgba(51,65,92,.08)` | Soft indigo-tinted card shadow |
 
-**Philosophy:** "clean and modern" chrome (whites, blues, elevation via shadow) around "hand-drawn/etched" illustration art, which stays antique and untouched. Long-term vision: eventually all graphics (not just chrome) move to this cleaner style — end state is whites/blues plus the six category colors, nothing else.
+**Philosophy:** "clean and modern" chrome (whites, blues, elevation via shadow) around hand-drawn/etched illustration art. Graphics now follow the same cleaner style: whites and charcoal, plus the six category colors on borders and outlines.
 
 ---
 
@@ -56,7 +56,7 @@ Loaded via Google Fonts. This pairing is confirmed final — no change planned.
 
 These were chosen to match classic Trivial Pursuit wedge colors.
 
-**Shield/banner border rule:** the gold double-line border with star corner flourishes is *always* the dominant border treatment — only a thin inset line within that gold changes to the category color. The category color must never become the dominant border color. Interior illustration is muted/desaturated, full-bleed, minimal empty space, transparent background outside the shape.
+**Shield/banner border rule:** artwork is white-and-charcoal — etched grayscale illustration on a white field. The category color is the dominant border and outline treatment: the shield rim, banner frame, and matching flourishes use that category's hex. Interior illustration stays muted/desaturated, full-bleed, with minimal empty space. Shields keep a transparent background outside the shape. Category cards (`* Banner.png`) use the same white field, charcoal line art, and category-colored shield rim.
 
 ---
 
@@ -88,4 +88,3 @@ Shield containing a cedar tree (flat, straight-edged wedge tiers, flared trunk b
 - App name: considering "[Word] Bible Trivia" — word not yet chosen
 - Whether the app icon's tree/book concept ties into that future name
 - Full V3 rollout into the main app (currently only built on the "Get the App" landing page)
-- Eventual redesign of the illustration style itself to match V3 (long-term, not scheduled)
