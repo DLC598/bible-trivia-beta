@@ -4,7 +4,7 @@
    - Images and fonts: saved copy first (their file names change when the picture changes).
    - Supabase requests are never touched here; questions are saved by app.js.
    Change VERSION on any deploy that replaces an image or font under the same name. */
-const VERSION = 'bt-shell-20261227-1';
+const VERSION = 'bt-shell-20261228-1';
 // Same addresses index.html uses, so the install is served from the browser's own cache (no second download).
 // Keep the ?v= values in step with index.html; a mismatch only costs one extra small download.
 const SHELL = [
