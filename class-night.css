@@ -1,0 +1,79 @@
+/* Class Night and the printable host sheet. Matches the public app: white, charcoal, Cinzel + EB Garamond. */
+#classNightSetup .cn-lead,#classNightGame .cn-lead,#classNightDone .cn-lead{margin:.2rem 0 12px;color:var(--muted);text-align:center}
+.cn-grid{display:grid;gap:12px}
+.cn-grid label,.cn-field{display:grid;gap:5px;font-weight:700;color:var(--ink)}
+.cn-grid input,.cn-grid select,.cn-field input,.cn-field select{
+  width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;
+  background:#fff;color:var(--ink);font:inherit;font-size:16px
+}
+.cn-teams{display:grid;gap:8px}
+.cn-count{margin:4px 0 0;text-align:center;color:var(--muted);font-weight:700}
+.cn-score{
+  display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none
+}
+.cn-score li{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:#fff
+}
+.cn-score li.on{border-color:var(--indigo);box-shadow:inset 0 0 0 1px var(--indigo)}
+.cn-score .cn-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.cn-score .cn-pts{font-weight:700;font-variant-numeric:tabular-nums}
+.cn-turn{margin:0 0 8px;text-align:center;font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase;font-size:.82rem}
+.cn-clock{margin:0 0 8px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.cn-clock.low{color:var(--ink)}
+.cn-host{margin-top:14px}
+.cn-host .actions{flex-wrap:wrap}
+.cn-steal{display:grid;gap:8px;margin-top:10px}
+.cn-meta{margin:0 0 8px;text-align:center;color:var(--muted);font-size:.92rem}
+#classNightGame .question{min-height:140px}
+.cn-standings{margin:12px 0;padding:0;list-style:none;display:grid;gap:8px}
+.cn-standings li{display:flex;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:10px}
+
+#classNightPrint{padding:0;border:0;background:transparent;box-shadow:none}
+#classNightPrint::before{display:none}
+.cn-print-controls{margin-bottom:12px}
+.print-doc{
+  background:#fff;color:#111;border:1px solid #ccc;border-radius:8px;padding:22px 20px;
+  font:12pt/1.4 Georgia,"Times New Roman",serif
+}
+.print-doc h1{margin:0 0 4px;font:700 20pt/1.2 Georgia,serif;color:#000}
+.print-doc h2{margin:0 0 8px;font:700 16pt/1.2 Georgia,serif;color:#000}
+.pd-head p,.pd-keysub,.pd-exp,.pd-id{color:#333}
+.pd-questions,.pd-key ol{margin:12px 0 0;padding-left:1.3em}
+.pd-questions>li,.pd-key li{margin:0 0 12px;break-inside:avoid;page-break-inside:avoid}
+.pd-q{margin:0;font-weight:700}
+.pd-choices{margin:6px 0 0;padding-left:1.2em;list-style:none}
+.pd-choices li{margin:2px 0}
+.pd-letter{font-weight:700}
+.pd-key{margin-top:28px;padding-top:16px;border-top:1px solid #999}
+.pd-ans{font-weight:700}
+.pd-ref{color:#333}
+.pd-id{white-space:nowrap}
+#cnShowChoices{width:18px;height:18px;min-height:18px;accent-color:var(--indigo);flex:none}
+#classNightPrint .cn-field input[type=text],#cnSheetTitle{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:16px}
+
+@media print{
+  @page{size:letter;margin:.6in}
+  html,body{background:#fff!important}
+  body.print-mode .shell>header,
+  body.print-mode .site-footer,
+  body.print-mode .cn-print-controls,
+  body.print-mode #home,
+  body.print-mode #loading,
+  body.print-mode #error,
+  body.print-mode #information,
+  body.print-mode #question,
+  body.print-mode #answer,
+  body.print-mode #submitQuestion,
+  body.print-mode #classNightSetup,
+  body.print-mode #classNightGame,
+  body.print-mode #classNightDone,
+  body.print-mode button,body.print-mode input,body.print-mode select,body.print-mode textarea{display:none!important}
+  body.print-mode #classNightPrint{display:block!important;padding:0;border:0;box-shadow:none}
+  body.print-mode .print-doc{border:0;border-radius:0;padding:0;max-width:none}
+  body.print-mode .pd-key{break-before:page;page-break-before:always;border-top:0;margin-top:0;padding-top:0}
+}
+@media(max-width:520px){
+  .cn-score{grid-template-columns:1fr 1fr}
+  #classNightGame .actions button{min-width:calc(50% - 4px)}
+}

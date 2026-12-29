@@ -32,14 +32,14 @@ const restHeaders = { ...readHeaders, 'Content-Type': 'application/json', Prefer
 const s = { questions: [], current: null, category: null, categories: [], seen: new Set(), announcements: [], loaded: false };
 const $ = id => document.getElementById(id);
 const fill = (box, nodes) => { box.textContent = ''; box.append(...nodes); };
-const v = { loading: $('loading'), error: $('error'), home: $('home'), information: $('information'), question: $('question'), answer: $('answer'), submitQuestion: $('submitQuestion') };
+const v = { loading: $('loading'), error: $('error'), home: $('home'), information: $('information'), question: $('question'), answer: $('answer'), submitQuestion: $('submitQuestion'), classNightSetup: $('classNightSetup'), classNightGame: $('classNightGame'), classNightDone: $('classNightDone'), classNightPrint: $('classNightPrint') };
 let currentScreen = 'loading';
 function show(name) {
-  Object.values(v).forEach(x => x.classList.add('hidden'));
+  Object.values(v).forEach(x => { if (x) x.classList.add('hidden'); });
   v[name].classList.remove('hidden');
   currentScreen = name;
-  document.body.classList.toggle('inner-screen', ['question', 'answer', 'submitQuestion', 'information'].includes(name));
-  document.body.classList.toggle('no-header', name === 'question' || name === 'answer');
+  document.body.classList.toggle('inner-screen', ['question', 'answer', 'submitQuestion', 'information', 'classNightSetup', 'classNightGame', 'classNightDone', 'classNightPrint'].includes(name));
+  document.body.classList.toggle('no-header', name === 'question' || name === 'answer' || name === 'classNightGame' || name === 'classNightPrint');
   window.scrollTo(0, 0);
 }
 

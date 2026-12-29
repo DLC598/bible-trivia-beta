@@ -39,6 +39,7 @@
         <button class="nav-item" id="navImport">⇧ <span>Import Questions</span></button>
         <button class="nav-item" data-view="categories">◇ <span>Categories</span></button>
         <button class="nav-item" data-view="coverage">✦ <span>Scripture Coverage</span></button>
+        <button class="nav-item" data-view="qa">▣ <span>Trivia QA</span></button>
         <button class="nav-item" data-view="feedback">● <span>Feedback</span><b id="feedbackBadge" class="badge">0</b></button>
       </nav>
       <div class="app-status">
@@ -133,6 +134,20 @@
           <p id="coverageUnparsed" class="muted"></p>
           <ul id="coverageUnparsedExamples" class="coverage-unparsed-list"></ul>
         </section>
+      </section>
+
+      <section id="qaView" class="view hidden">
+        <section class="panel">
+          <div class="panel-head"><div><h2>Trivia QA</h2><p>Read-only checks on the question bank already loaded in the Studio. Nothing is written.</p></div></div>
+          <div class="page-tools"><div>
+            <label>Status<select id="qaStatus"><option>Published</option><option>Draft</option><option>Retired</option><option value="all">All except Removed</option></select></label>
+            <label>Near-duplicate threshold<input id="qaNear" type="range" min="0.5" max="0.95" step="0.05" value="0.7"><span id="qaNearVal">0.70</span></label>
+            <label>Thin book under<input id="qaThin" type="number" min="1" max="50" value="3"></label>
+            <label>Long question over<input id="qaLong" type="number" min="60" max="600" value="160"> characters</label>
+          </div><div class="tool-buttons"><button type="button" id="qaRunBtn" class="secondary">Run report</button><button type="button" id="qaExportMd">Export Markdown</button><button type="button" id="qaExportCsv" class="secondary">Export CSV</button></div></div>
+          <p id="qaSummary" class="muted"></p>
+        </section>
+        <div id="qaBody"></div>
       </section>
 
       <section id="priorityView" class="view hidden">
@@ -244,6 +259,8 @@
   <!-- supabase-js pinned to 2.121.0 and served from this site (vendor/). The Excel reader is loaded only when Import opens. -->
   <script src="vendor/supabase-js-2.121.0.js"></script>
   <script src="admin-logic.js?v=1.0"></script>
+  <script src="books.js?v=20261229-1"></script>
+  <script src="qa.js?v=20261229-1"></script>
   <script src="admin-core.js?v=2.0"></script>
   <script src="admin-coverage.js?v=2.0"></script>
   <script src="admin-questions.js?v=2.0"></script>
@@ -251,5 +268,6 @@
   <script src="admin-feedback.js?v=2.0"></script>
   <script src="admin-import.js?v=2.0"></script>
   <script src="admin-submissions.js?v=3.0"></script>
+  <script src="admin-qa.js?v=20261229-1"></script>
 </body>
 </html>

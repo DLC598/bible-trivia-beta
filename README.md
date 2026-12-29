@@ -1,6 +1,6 @@
 # Bible Trivia
 
-A Scripture-learning app with an editorial admin tool ("the Studio") behind it. Not a trivia game — the goal is engagement with Scripture, not scoring. See "Content Philosophy" below.
+A Scripture-learning app with an editorial admin tool ("the Studio") behind it. The usual path is reveal-and-self-report study, not a scored game. An optional **Class Night** mode on the home screen adds pass-and-play team scoring for a class or family. See "Content Philosophy" below.
 
 **Live app:** https://dlc598.github.io/bible-trivia-beta/
 **Studio (admin):** https://dlc598.github.io/bible-trivia-beta/admin.html
@@ -10,6 +10,8 @@ A Scripture-learning app with an editorial admin tool ("the Studio") behind it. 
 Static site — plain HTML/CSS/vanilla JS, no build step, no framework. Hosted on GitHub Pages, deployed automatically on every push to `main`.
 
 - `index.html` / `core.js` / `app.js` / `style.css` / `learning.css` — the public app (`core.js` holds the small pure helpers that the tests check)
+- `books.js` / `class-night.js` / `class-night-ui.js` / `class-night.css` — optional Class Night mode and the printable host sheet
+- `qa.js` / `admin-qa.js` — read-only Trivia QA reports in the Studio
 - `sw.js` — offline support for the public app's own files (network first for pages, scripts and styles; saved copy first for images and fonts). Bump `VERSION` in it when an image or font is replaced under the same file name.
 - `assets/shields/*-120|216|384.webp` (+ `.png` fallbacks) and `assets/banners/*-1170.webp|jpg` — right-sized images the app uses. The 600 px shield PNGs and full-size banner JPGs are kept as masters.
 - `assets/fonts/` — self-hosted Cinzel and EB Garamond (SIL Open Font License, see `OFL-*.txt`)
@@ -71,7 +73,7 @@ Public submissions always go through human review before becoming live — see `
 
 ## Automated tests
 
-`node --test tests/core.test.js` runs the logic tests with no packages (Node 18+).
+`node --test tests/core.test.js tests/class-night.test.js tests/qa.test.js` runs the logic tests with no packages (Node 18+).
 `tests/app-smoke.cjs` is an optional page-level check of the real page against sample data (`tests/sample-mode.js`); it needs `npm i jsdom@24` first and is not part of the site.
 
 `node tests/logic.test.js` runs the Studio's logic tests with no packages.
@@ -97,6 +99,8 @@ There's no automated test suite. Before trusting a change, manually verify in a 
 - [ ] Import: XLSX/CSV/JSON validation and duplicate detection
 - [ ] Export: Published JSON download
 - [ ] Public app: category selection, question flow, feedback submission, question submission, learning response
+- [ ] Class Night: optional home-screen mode, team scoring, host sheet print
+- [ ] Studio Trivia QA: read-only report and Markdown/CSV export
 - [ ] Confirm the public app only ever receives `status = Published` questions
 
 ## Backup and recovery

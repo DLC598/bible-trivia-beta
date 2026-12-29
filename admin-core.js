@@ -137,7 +137,7 @@ async function refetchOpenFlags(ids){
 
 /* ---------- Rendering: only the visible view is drawn; others are redrawn when opened ---------- */
 let activeView='overview';
-const RENDERERS={overview:()=>renderOverview(),questions:()=>renderQuestions(),priority:()=>renderPriorityQueue(),feedback:()=>renderFeedbackView(),categories:()=>renderCategories(),coverage:()=>renderScriptureCoverage(),submissions:()=>renderQuestionSubmissions()};
+const RENDERERS={overview:()=>renderOverview(),questions:()=>renderQuestions(),priority:()=>renderPriorityQueue(),feedback:()=>renderFeedbackView(),categories:()=>renderCategories(),coverage:()=>renderScriptureCoverage(),qa:()=>renderTriviaQa(),submissions:()=>renderQuestionSubmissions()};
 const dirty=new Set(Object.keys(RENDERERS));
 const byUpdatedDesc=(a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||''));
 function dataChanged(){
@@ -174,7 +174,7 @@ function showView(name){
   document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
   $(`${name}View`).classList.remove('hidden');
   document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
-  const titles={overview:['Welcome back, Daniel','Here is what is happening with your Bible Trivia app.'],priority:['Priority Queue','Every question and pending submission, scored by what needs attention most.'],questions:['Question Bank','Add, edit, publish, retire, or import questions.'],feedback:['Feedback Review','Review reports and track each item to resolution.'],categories:['Categories','See question distribution across the app.'],coverage:['Scripture Coverage','See which parts of the Bible are over or under-represented.']};
+  const titles={overview:['Welcome back, Daniel','Here is what is happening with your Bible Trivia app.'],priority:['Priority Queue','Every question and pending submission, scored by what needs attention most.'],questions:['Question Bank','Add, edit, publish, retire, or import questions.'],feedback:['Feedback Review','Review reports and track each item to resolution.'],categories:['Categories','See question distribution across the app.'],coverage:['Scripture Coverage','See which parts of the Bible are over or under-represented.'],qa:['Trivia QA','Read-only duplicate, coverage and quality checks. Nothing is written.']};
   if(titles[name]){$('pageTitle').textContent=titles[name][0];$('pageSubtitle').textContent=titles[name][1]}
   document.querySelector('.sidebar').classList.remove('open');
   renderView(name);

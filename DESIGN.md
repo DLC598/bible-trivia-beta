@@ -41,6 +41,8 @@ Loaded via Google Fonts. This pairing is confirmed final — no change planned.
 
 **Philosophy:** "clean and modern" chrome (whites, blues, elevation via shadow) around hand-drawn/etched illustration art. Graphics now follow the same cleaner style: whites and charcoal, plus the six category colors on borders and outlines.
 
+**Class Night (optional):** same public-app chrome. Category color stays on outlines only. The printable host sheet is US Letter, black and grey, Georgia, with the answer key on its own page.
+
 ---
 
 ## Category Colors (used everywhere — shields, banners, tiles)

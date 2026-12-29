@@ -15,8 +15,9 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="preload" href="assets/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/eb-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261227-1">
-<link rel="stylesheet" href="learning.css?v=20261227-1">
+<link rel="stylesheet" href="style.css?v=20261229-1">
+<link rel="stylesheet" href="learning.css?v=20261229-1">
+<link rel="stylesheet" href="class-night.css?v=20261229-1">
 <style>
 header{position:relative;min-height:clamp(265px,44vw,350px);margin:-10px -12px 12px;padding:clamp(28px,5vw,46px) 18px 30px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#FAFBFC;border-bottom:1px solid #E2E6EC;box-shadow:0 4px 14px rgba(51,65,92,.08);transition:min-height .18s ease,padding .18s ease}
 header small,header h1,header p,header::after{position:relative;z-index:1}header small{color:#33415C}header h1{color:#33415C}header p{max-width:590px;color:#5A6B85;font-weight:700}header::after{color:#5A6B85}
@@ -35,6 +36,7 @@ body.no-header header{display:none}
 <h2>Choose a Category</h2><p class="muted">Choose a path through Scripture.</p>
 <div id="categories" class="grid"></div>
 <button id="randomQuestionBtn" type="button" class="pill pill-wide">🎲 Random Question</button>
+<button id="openClassNightBtn" type="button" class="pill pill-wide">Class Night</button>
 <div class="home-pills">
 <button id="openInformationBtn" type="button" class="pill">Information</button>
 <button id="openSubmitQuestionBtn" type="button" class="pill">＋ Submit a Question</button>
@@ -56,6 +58,73 @@ body.no-header header{display:none}
 <section class="updates-section"><h3 class="row-label">UPDATES</h3><div id="updatesList" class="updates-list"></div></section>
 <p class="muted privacy-note">This app uses anonymous, non-identifying usage data to improve the question bank. No accounts, no personal information collected.</p>
 <div class="actions"><button id="infoBackBtn" class="secondary">🏠 Home</button></div>
+</section>
+<section id="classNightSetup" class="card hidden">
+<div class="screen-kicker">CLASS NIGHT</div>
+<h2>Set up the game</h2>
+<p class="cn-lead">Pass-and-play for a class or family. The usual study path stays on the home screen.</p>
+<div class="cn-grid">
+<label>Category<select id="cnCategory"></select></label>
+<label>Bible book<select id="cnBook"></select></label>
+<p id="cnDeckCount" class="cn-count"></p>
+<label>Teams<select id="cnTeamCount"><option value="2">2 teams</option><option value="3">3 teams</option><option value="4">4 teams</option></select></label>
+<div class="cn-teams">
+<label id="cnTeam0">Team 1 name<input maxlength="24" value="Team A"></label>
+<label id="cnTeam1">Team 2 name<input maxlength="24" value="Team B"></label>
+<label id="cnTeam2" class="hidden">Team 3 name<input maxlength="24" value="Team C"></label>
+<label id="cnTeam3" class="hidden">Team 4 name<input maxlength="24" value="Team D"></label>
+</div>
+<label>Shot clock<select id="cnShotClock"><option value="0">Off</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
+<label>Round length<select id="cnRound"><option value="10">10 questions</option><option value="20">20 questions</option><option value="all">Whole deck</option></select></label>
+</div>
+<div class="actions"><button id="cnBackHomeBtn" type="button" class="secondary">Home</button><button id="cnPrintBtn" type="button" class="secondary">Host sheet</button><button id="cnStartBtn" type="button">Start game</button></div>
+</section>
+<section id="classNightGame" class="card hidden">
+<div class="cn-host" style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+<p id="cnProgress" class="cn-meta"></p>
+<div class="actions" style="margin:0"><button id="cnUndoBtn" type="button" class="secondary">Undo</button><button id="cnEndBtn" type="button" class="secondary">End game</button></div>
+</div>
+<ol id="cnScore" class="cn-score" aria-label="Scores"></ol>
+<p id="cnTurn" class="cn-turn"></p>
+<p id="cnClock" class="cn-clock hidden"></p>
+<p id="cnMeta" class="cn-meta"></p>
+<div class="question-frame"><p id="cnQuestion" class="question"></p></div>
+<section id="cnAskPanel" class="cn-host">
+<p class="muted" style="text-align:center">Host: read the question, then reveal the answer.</p>
+<div class="actions"><button id="cnRevealBtn" type="button">Reveal answer</button></div>
+</section>
+<section id="cnRevealPanel" class="cn-host hidden">
+<div class="answer-panel"><p id="cnAnswer" class="answer"></p></div>
+<div class="scripture-panel"><span>SCRIPTURE</span><p id="cnRef"></p><p id="cnPassage" class="passage-text"></p><p id="cnExplain" class="explanation"></p></div>
+<div id="cnAwardRow">
+<div class="actions"><button id="cnPointBtn" type="button">Point</button></div>
+<div class="actions"><button id="cnStealBtn" type="button" class="secondary">Steal</button><button id="cnSkipBtn" type="button" class="secondary">Skip</button></div>
+</div>
+<div id="cnStealRow" class="cn-steal hidden">
+<p class="row-label">Which team stole it?</p>
+<div id="cnStealChoices" class="cn-steal"></div>
+<div class="actions"><button id="cnCancelStealBtn" type="button" class="secondary">Back</button><button id="cnSkipStealBtn" type="button" class="secondary">Skip</button></div>
+</div>
+</section>
+</section>
+<section id="classNightDone" class="card hidden">
+<div class="screen-kicker">CLASS NIGHT</div>
+<h2>Game over</h2>
+<p id="cnResultLine" class="cn-lead"></p>
+<ol id="cnStandings" class="cn-standings"></ol>
+<p id="cnResultMeta" class="muted" style="text-align:center"></p>
+<div class="actions"><button id="cnDoneHomeBtn" type="button" class="secondary">Home</button><button id="cnNewBtn" type="button" class="secondary">New game</button><button id="cnAgainBtn" type="button">Same questions again</button></div>
+</section>
+<section id="classNightPrint" class="card hidden">
+<div class="cn-print-controls card">
+<div class="screen-kicker">HOST SHEET</div>
+<h2>Printable host sheet</h2>
+<label class="cn-field">Title on the sheet<input id="cnSheetTitle" maxlength="80"></label>
+<label class="cn-field" style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="cnShowChoices" type="checkbox" checked> Print choices on paper</label>
+<p class="muted">Choices appear on the printed sheet only. The game itself stays reveal-and-score.</p>
+<div class="actions"><button id="cnPrintCloseBtn" type="button" class="secondary">Back</button><button id="cnDoPrintBtn" type="button">Print or save PDF</button></div>
+</div>
+<article id="cnPrintDoc" class="print-doc" aria-label="Printable host sheet"></article>
 </section>
 <section id="question" class="card hidden">
 <div class="category-banner"><picture><source id="qBannerWebp" type="image/webp"><img id="qBannerImg" class="banner-img" alt="" width="1170" height="780"></picture><picture><source id="qBannerShieldWebp" type="image/webp"><img id="qBannerShield" class="banner-shield" alt="" width="384" height="384"></picture><div id="qBannerName" class="banner-category-name"></div></div>
@@ -93,7 +162,10 @@ body.no-header header{display:none}
 <div class="actions"><button id="announcementModalCloseBtn" type="button">Got it</button></div>
 </div>
 </div>
-<script src="core.js?v=20261227-1"></script>
-<script src="app.js?v=20261227-1"></script>
+<script src="core.js?v=20261229-1"></script>
+<script src="books.js?v=20261229-1"></script>
+<script src="class-night.js?v=20261229-1"></script>
+<script src="app.js?v=20261229-1"></script>
+<script src="class-night-ui.js?v=20261229-1"></script>
 </body>
 </html>
