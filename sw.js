@@ -4,11 +4,12 @@
    - Images and fonts: saved copy first (their file names change when the picture changes).
    - Supabase requests are never touched here; questions are saved by app.js.
    Change VERSION on any deploy that replaces an image or font under the same name. */
-const VERSION = 'bt-shell-20261228-1';
+const VERSION = 'bt-shell-20261229-1';
 // Same addresses index.html uses, so the install is served from the browser's own cache (no second download).
 // Keep the ?v= values in step with index.html; a mismatch only costs one extra small download.
 const SHELL = [
-  './', 'style.css?v=20261227-1', 'learning.css?v=20261227-1', 'core.js?v=20261227-1', 'app.js?v=20261227-1',
+  './', 'style.css?v=20261229-1', 'learning.css?v=20261229-1', 'class-night.css?v=20261229-1',
+  'core.js?v=20261229-1', 'books.js?v=20261229-1', 'class-night.js?v=20261229-1', 'app.js?v=20261229-1', 'class-night-ui.js?v=20261229-1',
   'assets/fonts/cinzel-latin.woff2', 'assets/fonts/eb-garamond-latin.woff2',
   ...['doctrine', 'geography', 'gospels', 'history', 'people', 'writings'].map(s => `assets/shields/${s}-216.webp`)
 ];
