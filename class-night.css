@@ -26,8 +26,11 @@
 .cn-teams{display:grid;gap:8px}
 .cn-count{margin:4px 0 0;text-align:center;color:var(--muted);font-weight:700}
 .cn-score{
-  display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none
+  display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none;
+  grid-template-columns:repeat(2, minmax(0, 1fr))
 }
+.cn-score[data-teams="3"]{grid-template-columns:repeat(3, minmax(0, 1fr))}
+.cn-score[data-teams="4"]{grid-template-columns:repeat(4, minmax(0, 1fr))}
 .cn-score li{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:#fff
@@ -104,7 +107,7 @@
   .cn-book-list{max-height:280px}
 }
 @media(max-width:520px){
-  .cn-score{grid-template-columns:1fr 1fr}
+  .cn-score,.cn-score[data-teams="3"],.cn-score[data-teams="4"]{grid-template-columns:1fr 1fr}
   .cn-score .cn-name{font-size:.92rem}
   #classNightGame .actions button{min-width:calc(50% - 4px)}
   .cn-award button,.cn-award-btn,.cn-award-list button{min-height:72px;font-size:1.2rem}

@@ -208,7 +208,7 @@
   function renderScore() {
     const box = $('cnScore');
     box.textContent = '';
-    box.style.gridTemplateColumns = `repeat(${game.teams.length}, minmax(0, 1fr))`;
+    box.dataset.teams = String(game.teams.length);
     game.teams.forEach((t, i) => {
       const li = document.createElement('li');
       if (i === game.turn && game.phase !== 'done') li.className = 'on';
