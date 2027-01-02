@@ -76,6 +76,7 @@
       b.onclick = () => onToggle(v);
       box.appendChild(b);
     });
+    box.scrollTop = 0;
   }
 
   function toggleValue(list, value) {
