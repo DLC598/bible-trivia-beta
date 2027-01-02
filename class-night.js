@@ -18,24 +18,82 @@
   CN.categoryOf = q => String((q && q.category) || '').trim();
   CN.bookOf = q => Books.bookFromReference(q && q.reference) || Books.canonicalBook(q && q.book) || null;
 
+  CN.asList = function (value) {
+    const raw = Array.isArray(value) ? value : (value == null || value === '' ? [] : [value]);
+    const seen = new Set();
+    const out = [];
+    for (const item of raw) {
+      const v = String(item == null ? '' : item).trim();
+      if (!v || v === 'all' || seen.has(v)) continue;
+      seen.add(v);
+      out.push(v);
+    }
+    return out;
+  };
+
+  CN.normalizeDeckOpts = function (opts) {
+    const src = opts && typeof opts === 'object' ? opts : {};
+    const books = CN.asList(src.books !== undefined ? src.books : src.book)
+      .map(b => Books.canonicalBook(b) || b);
+    return {
+      categories: CN.asList(src.categories !== undefined ? src.categories : src.category),
+      books: CN.asList(books)
+    };
+  };
+
   CN.filterDeck = function (questions, opts) {
-    const category = opts && opts.category && opts.category !== 'all' ? String(opts.category) : '';
-    const book = opts && opts.book && opts.book !== 'all' ? String(opts.book) : '';
-    return (questions || []).filter(q => {
-      if (!q || !q.id) return false;
-      if (category && CN.categoryOf(q) !== category) return false;
-      if (book && CN.bookOf(q) !== book) return false;
-      return true;
-    });
+    const { categories, books } = CN.normalizeDeckOpts(opts);
+    const catSet = new Set(categories);
+    const bookSet = new Set(books);
+    const seen = new Set();
+    const out = [];
+    for (const q of questions || []) {
+      if (!q || !q.id || seen.has(q.id)) continue;
+      const matchAll = !catSet.size && !bookSet.size;
+      const match = matchAll
+        || (catSet.size && catSet.has(CN.categoryOf(q)))
+        || (bookSet.size && bookSet.has(CN.bookOf(q)));
+      if (!match) continue;
+      seen.add(q.id);
+      out.push(q);
+    }
+    return out;
   };
 
   CN.deckLabel = function (opts) {
-    const category = opts && opts.category && opts.category !== 'all' ? opts.category : '';
-    const book = opts && opts.book && opts.book !== 'all' ? opts.book : '';
-    if (category && book) return `${category} · ${book}`;
-    if (book) return book;
-    if (category) return category;
-    return 'All published questions';
+    const { categories, books } = CN.normalizeDeckOpts(opts);
+    if (!categories.length && !books.length) return 'All published questions';
+    const parts = [];
+    if (categories.length) parts.push(categories.join(', '));
+    if (books.length) parts.push(books.join(', '));
+    return parts.join(' · ');
+  };
+
+  CN.readSavedSetup = function (raw) {
+    let data = raw;
+    if (typeof raw === 'string') {
+      try { data = JSON.parse(raw); } catch (e) { data = {}; }
+    }
+    data = data && typeof data === 'object' ? data : {};
+    const deck = CN.normalizeDeckOpts(data);
+    const teamCount = Math.min(CN.MAX_TEAMS, Math.max(CN.MIN_TEAMS, Number(data.teamCount) || CN.MIN_TEAMS));
+    const names = Array.isArray(data.names) ? data.names.slice(0, CN.MAX_TEAMS).map(n => String(n == null ? '' : n)) : [];
+    while (names.length < CN.MAX_TEAMS) names.push(`Team ${String.fromCharCode(65 + names.length)}`);
+    const shotClock = data.shotClock === 30 || data.shotClock === 60 ? data.shotClock : 0;
+    const round = data.round === 'all' ? 'all' : (Number(data.round) === 20 ? 20 : 10);
+    return { categories: deck.categories, books: deck.books, teamCount, names, shotClock, round };
+  };
+
+  CN.writeSavedSetup = function (setup) {
+    const saved = CN.readSavedSetup(setup);
+    return {
+      categories: saved.categories,
+      books: saved.books,
+      teamCount: saved.teamCount,
+      names: saved.names,
+      shotClock: saved.shotClock,
+      round: saved.round
+    };
   };
 
   CN.booksInBank = function (questions) {

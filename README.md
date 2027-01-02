@@ -1,6 +1,6 @@
 # Bible Trivia
 
-A Scripture-learning app with an editorial admin tool ("the Studio") behind it. The usual path is reveal-and-self-report study, not a scored game. An optional **Class Night** mode on the home screen adds pass-and-play team scoring for a class or family. See "Content Philosophy" below.
+A Scripture-learning app with an editorial admin tool ("the Studio") behind it. The usual path is reveal-and-self-report study, not a scored game. An optional **Class Night** mode on the home screen adds pass-and-play team scoring for a class or family. The host can pick several topics and several Bible books; the deck is the union of those choices. See "Content Philosophy" below.
 
 **Live app:** https://dlc598.github.io/bible-trivia-beta/
 **Studio (admin):** https://dlc598.github.io/bible-trivia-beta/admin.html
@@ -75,6 +75,7 @@ Public submissions always go through human review before becoming live — see `
 
 `node --test tests/core.test.js tests/class-night.test.js tests/qa.test.js` runs the logic tests with no packages (Node 18+).
 `tests/app-smoke.cjs` is an optional page-level check of the real page against sample data (`tests/sample-mode.js`); it needs `npm i jsdom@24` first and is not part of the site.
+`tests/class-night-smoke.cjs` is an optional page-level check of Class Night setup, multi-select decks, scoring buttons, and saved games; it also needs jsdom.
 
 `node tests/logic.test.js` runs the Studio's logic tests with no packages.
 `tests/studio-smoke.cjs` is an optional page-level check of the real `admin.html` against an in-memory sample backend (`tests/fake-supabase.js`, `tests/sample-data.js`); it needs `npm i --no-save jsdom@24`.
@@ -99,7 +100,7 @@ There's no automated test suite. Before trusting a change, manually verify in a 
 - [ ] Import: XLSX/CSV/JSON validation and duplicate detection
 - [ ] Export: Published JSON download
 - [ ] Public app: category selection, question flow, feedback submission, question submission, learning response
-- [ ] Class Night: optional home-screen mode, team scoring, host sheet print
+- [ ] Class Night: optional home-screen mode, multi-select topics and books, team scoring, host sheet print
 - [ ] Studio Trivia QA: read-only report and Markdown/CSV export
 - [ ] Confirm the public app only ever receives `status = Published` questions
 
