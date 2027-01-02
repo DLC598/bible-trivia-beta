@@ -33,7 +33,7 @@
   min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:#fff
 }
 .cn-score li.on{border-color:var(--indigo);box-shadow:inset 0 0 0 1px var(--indigo)}
-.cn-score .cn-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.cn-score .cn-name{min-width:0;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 .cn-score .cn-pts{font-weight:700;font-variant-numeric:tabular-nums}
 .cn-turn{margin:0 0 8px;text-align:center;font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase;font-size:.82rem}
 .cn-clock{margin:0 0 8px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
@@ -50,7 +50,8 @@
   box-shadow:0 3px 7px var(--shadow)
 }
 .cn-meta{margin:0 0 8px;text-align:center;color:var(--muted);font-size:.92rem}
-#classNightGame .question{min-height:140px}
+#classNightGame .question{min-height:96px}
+#classNightGame .question-frame{margin-bottom:8px}
 .cn-standings{margin:12px 0;padding:0;list-style:none;display:grid;gap:8px}
 .cn-standings li{display:flex;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:10px}
 

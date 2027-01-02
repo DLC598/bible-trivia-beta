@@ -66,7 +66,8 @@
 
   function fillToggles(box, values, selected, onToggle) {
     box.textContent = '';
-    values.forEach(v => {
+    const ordered = selected.filter(v => values.includes(v)).concat(values.filter(v => !selected.includes(v)));
+    ordered.forEach(v => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'cn-toggle';

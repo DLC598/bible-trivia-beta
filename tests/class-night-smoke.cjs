@@ -48,6 +48,8 @@ const pressed = (w, box, name) => [...w.document.querySelectorAll(`#${box} .cn-t
   const selected = w.document.getElementById('cnSelection').textContent;
   ok(selected.includes('People') && selected.includes('Gospels') && selected.includes('Jonah') && selected.includes('Matthew') && selected.includes('John'), 'setup shows every selected topic and book');
   ok(pressed(w, 'cnTopics', 'People').getAttribute('aria-pressed') === 'true', 'selected topic is marked pressed');
+  const bookButtons = [...w.document.querySelectorAll('#cnBooks .cn-toggle')].map(b => b.textContent);
+  ok(bookButtons.slice(0, 3).sort().join() === ['John', 'Jonah', 'Matthew'].sort().join(), 'selected books move to the front of the list');
   const deckText = w.document.getElementById('cnDeckCount').textContent;
   ok(/published question/.test(deckText), 'deck count updates for the union');
 
