@@ -17,7 +17,7 @@
 <link rel="preload" href="assets/fonts/eb-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=20261229-1">
 <link rel="stylesheet" href="learning.css?v=20261229-1">
-<link rel="stylesheet" href="class-night.css?v=20261229-1">
+<link rel="stylesheet" href="class-night.css?v=20270102-1">
 <style>
 header{position:relative;min-height:clamp(265px,44vw,350px);margin:-10px -12px 12px;padding:clamp(28px,5vw,46px) 18px 30px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#FAFBFC;border-bottom:1px solid #E2E6EC;box-shadow:0 4px 14px rgba(51,65,92,.08);transition:min-height .18s ease,padding .18s ease}
 header small,header h1,header p,header::after{position:relative;z-index:1}header small{color:#33415C}header h1{color:#33415C}header p{max-width:590px;color:#5A6B85;font-weight:700}header::after{color:#5A6B85}
@@ -63,10 +63,24 @@ body.no-header header{display:none}
 <div class="screen-kicker">CLASS NIGHT</div>
 <h2>Set up the game</h2>
 <p class="cn-lead">Pass-and-play for a class or family. The usual study path stays on the home screen.</p>
+<div id="cnResumeRow" class="cn-resume hidden">
+<p id="cnResumeText" class="cn-count"></p>
+<div class="actions"><button id="cnResumeBtn" type="button">Resume saved game</button><button id="cnDiscardSavedBtn" type="button" class="secondary">Discard saved game</button></div>
+</div>
 <div class="cn-grid">
-<label>Category<select id="cnCategory"></select></label>
-<label>Bible book<select id="cnBook"></select></label>
+<div class="cn-pick">
+<div class="cn-pick-head"><span>Topics</span><button id="cnClearTopics" type="button" class="cn-clear">Clear topics</button></div>
+<p class="cn-pick-hint">Tap to select more than one. Leave empty for every topic.</p>
+<div id="cnTopics" class="cn-chips" role="group" aria-label="Topics"></div>
+</div>
+<div class="cn-pick">
+<div class="cn-pick-head"><span>Bible books</span><button id="cnClearBooks" type="button" class="cn-clear">Clear books</button></div>
+<p class="cn-pick-hint">Tap to select more than one. Leave empty for every book.</p>
+<div id="cnBooks" class="cn-book-list" role="group" aria-label="Bible books"></div>
+</div>
+<p id="cnSelection" class="cn-count"></p>
 <p id="cnDeckCount" class="cn-count"></p>
+<div class="cn-pick-actions"><button id="cnClearAll" type="button" class="cn-clear">Clear selection</button></div>
 <label>Teams<select id="cnTeamCount"><option value="2">2 teams</option><option value="3">3 teams</option><option value="4">4 teams</option></select></label>
 <div class="cn-teams">
 <label id="cnTeam0">Team 1 name<input maxlength="24" value="Team A"></label>
@@ -97,12 +111,12 @@ body.no-header header{display:none}
 <div class="answer-panel"><p id="cnAnswer" class="answer"></p></div>
 <div class="scripture-panel"><span>SCRIPTURE</span><p id="cnRef"></p><p id="cnPassage" class="passage-text"></p><p id="cnExplain" class="explanation"></p></div>
 <div id="cnAwardRow">
-<div class="actions"><button id="cnPointBtn" type="button">Point</button></div>
+<div class="cn-award"><button id="cnPointBtn" type="button">Point</button></div>
 <div class="actions"><button id="cnStealBtn" type="button" class="secondary">Steal</button><button id="cnSkipBtn" type="button" class="secondary">Skip</button></div>
 </div>
 <div id="cnStealRow" class="cn-steal hidden">
 <p class="row-label">Which team stole it?</p>
-<div id="cnStealChoices" class="cn-steal"></div>
+<div id="cnStealChoices" class="cn-award-list"></div>
 <div class="actions"><button id="cnCancelStealBtn" type="button" class="secondary">Back</button><button id="cnSkipStealBtn" type="button" class="secondary">Skip</button></div>
 </div>
 </section>
@@ -164,8 +178,8 @@ body.no-header header{display:none}
 </div>
 <script src="core.js?v=20261229-1"></script>
 <script src="books.js?v=20261229-1"></script>
-<script src="class-night.js?v=20261229-1"></script>
+<script src="class-night.js?v=20270102-1"></script>
 <script src="app.js?v=20261229-1"></script>
-<script src="class-night-ui.js?v=20261229-1"></script>
+<script src="class-night-ui.js?v=20270102-1"></script>
 </body>
 </html>

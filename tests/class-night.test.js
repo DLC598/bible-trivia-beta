@@ -17,11 +17,39 @@ const bank = [
   q('BTQ-00006', { category: 'Doctrine', reference: 'Psalm 23:1', answer: 'The LORD' })
 ];
 
-test('deck: category only, book only, and both together', () => {
+test('deck: category only, book only, and both together as a union', () => {
   assert.deepEqual(CN.filterDeck(bank, { category: 'People' }).map(x => x.id), ['BTQ-00001', 'BTQ-00002']);
   assert.deepEqual(CN.filterDeck(bank, { book: 'Philippians' }).map(x => x.id), ['BTQ-00001', 'BTQ-00002', 'BTQ-00004']);
-  assert.deepEqual(CN.filterDeck(bank, { category: 'People', book: 'Philippians' }).map(x => x.id), ['BTQ-00001', 'BTQ-00002']);
+  assert.deepEqual(CN.filterDeck(bank, { category: 'People', book: 'Philippians' }).map(x => x.id), ['BTQ-00001', 'BTQ-00002', 'BTQ-00004']);
   assert.equal(CN.filterDeck(bank, {}).length, 6);
+});
+
+test('deck: several topics and several books draw from the union, with no question twice', () => {
+  const ids = CN.filterDeck(bank, {
+    categories: ['People', 'Gospels'],
+    books: ['Philippians', 'Acts', 'Psalms']
+  }).map(x => x.id);
+  assert.deepEqual(ids, ['BTQ-00001', 'BTQ-00002', 'BTQ-00003', 'BTQ-00004', 'BTQ-00005', 'BTQ-00006']);
+  assert.equal(new Set(ids).size, ids.length);
+  const overlap = CN.filterDeck(bank, { categories: ['People'], books: ['Philippians'] }).map(x => x.id);
+  assert.deepEqual(overlap, ['BTQ-00001', 'BTQ-00002', 'BTQ-00004']);
+});
+
+test('deck: nothing selected still means every published question', () => {
+  assert.equal(CN.filterDeck(bank, { categories: [], books: [] }).length, 6);
+  assert.equal(CN.filterDeck(bank, { category: 'all', book: 'all' }).length, 6);
+  assert.equal(CN.filterDeck(bank, { categories: ['all'], books: ['all'] }).length, 6);
+});
+
+test('deck: previously saved single category and book still filter as a union', () => {
+  const saved = CN.normalizeDeckOpts({ category: 'History', book: 'John' });
+  assert.deepEqual(saved.categories, ['History']);
+  assert.deepEqual(saved.books, ['John']);
+  assert.deepEqual(CN.filterDeck(bank, { category: 'History', book: 'John' }).map(x => x.id), ['BTQ-00003', 'BTQ-00005']);
+});
+
+test('deck: Psalm is treated as Psalms when filtering a saved book name', () => {
+  assert.deepEqual(CN.filterDeck(bank, { book: 'Psalm' }).map(x => x.id), ['BTQ-00006']);
 });
 
 test('deck: Philippians is recognized from Phil and Philemon is a different book', () => {
@@ -34,6 +62,26 @@ test('deck label names the chosen category and book', () => {
   assert.equal(CN.deckLabel({ book: 'Philippians' }), 'Philippians');
   assert.equal(CN.deckLabel({ category: 'People', book: 'Philippians' }), 'People · Philippians');
   assert.equal(CN.deckLabel({}), 'All published questions');
+});
+
+test('deck label names every selected topic and book', () => {
+  assert.equal(CN.deckLabel({ categories: ['People', 'History'], books: ['John', 'Acts', 'Psalms'] }), 'People, History · John, Acts, Psalms');
+  assert.equal(CN.deckLabel({ categories: [], books: [] }), 'All published questions');
+});
+
+test('saved setup: old single selections load, and new multi-select saves round-trip', () => {
+  const legacy = CN.readSavedSetup({ category: 'People', book: 'Philippians', teamCount: 3, names: ['A', 'B', 'C'], shotClock: 30, round: 20 });
+  assert.deepEqual(legacy.categories, ['People']);
+  assert.deepEqual(legacy.books, ['Philippians']);
+  assert.equal(legacy.teamCount, 3);
+  const multi = CN.readSavedSetup({ categories: ['People', 'Gospels'], books: ['John', 'Acts'], teamCount: 2 });
+  assert.deepEqual(multi.categories, ['People', 'Gospels']);
+  assert.deepEqual(multi.books, ['John', 'Acts']);
+  const written = CN.writeSavedSetup({ categories: ['History'], books: ['Psalm', 'John'], teamCount: 4, names: ['A', 'B', 'C', 'D'], shotClock: 0, round: 'all' });
+  assert.deepEqual(written.categories, ['History']);
+  assert.deepEqual(written.books, ['Psalms', 'John']);
+  assert.equal(written.category, undefined);
+  assert.equal(written.book, undefined);
 });
 
 test('teams: 2 to 4 named teams; blanks fall back; duplicate names get a number', () => {
@@ -124,6 +172,11 @@ test('standings: winner and ties', () => {
   assert.deepEqual(CN.standings(s).leaders, [0]);
 });
 
+test('deck: a repeated question id is kept only once', () => {
+  const doubled = bank.concat([bank[0]]);
+  assert.equal(CN.filterDeck(doubled, { categories: ['People'], books: ['Philippians'] }).filter(x => x.id === 'BTQ-00001').length, 1);
+});
+
 test('host sheet: numbered questions, optional paper choices, answer key on its own list', () => {
   const sheet = CN.buildHostSheet(bank.slice(0, 3), { title: 'Philippians Class Night', showChoices: true, bank });
   assert.equal(sheet.items.length, 3);
@@ -145,4 +198,13 @@ test('host sheet choices stay off the live game: buildHostSheet is the only plac
   const s = CN.startGame({ names: ['A', 'B'], questions: bank.slice(0, 2) });
   assert.equal(s.questions[0].choices, undefined);
   assert.ok(!('shown' in s) || !s.shown);
+});
+
+test('host sheet: a multi-select deck prints every union question once', () => {
+  const pool = CN.filterDeck(bank, { categories: ['Gospels'], books: ['Philippians'] });
+  const sheet = CN.buildHostSheet(pool, { title: `${CN.deckLabel({ categories: ['Gospels'], books: ['Philippians'] })} Class Night`, bank });
+  assert.deepEqual(pool.map(q => q.id), ['BTQ-00001', 'BTQ-00002', 'BTQ-00004', 'BTQ-00005']);
+  assert.equal(sheet.items.length, 4);
+  assert.equal(new Set(sheet.items.map(it => it.id)).size, 4);
+  assert.match(sheet.title, /Gospels · Philippians/);
 });

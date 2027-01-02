@@ -7,47 +7,92 @@
   const homeBtn = $('openClassNightBtn');
   if (!homeBtn) return;
 
-  const setup = {
-    category: 'all',
-    book: 'all',
-    teamCount: 2,
-    names: ['Team A', 'Team B', 'Team C', 'Team D'],
-    shotClock: 0,
-    round: 10
-  };
+  const SETUP_KEY = 'bibleTriviaClassNightSetup';
+  const GAME_KEY = 'bibleTriviaClassNightGame';
+  const setup = CN.readSavedSetup(null);
   let game = null;
   let deck = [];
   let clockTimer = null;
+  let revealTimer = null;
   let shownAt = 0;
   const REVEAL_LOCK_MS = 800;
 
   function questions() { return (typeof s !== 'undefined' && Array.isArray(s.questions)) ? s.questions : []; }
 
-  function currentDeck() {
-    return CN.filterDeck(questions(), { category: setup.category, book: setup.book });
+  const store = (window.BT && typeof BT.safeStorage === 'function')
+    ? BT.safeStorage(() => window.localStorage)
+    : null;
+
+  function storage() { return store; }
+
+  function loadSavedSetup() {
+    const store = storage();
+    const raw = store ? store.get(SETUP_KEY) : null;
+    Object.assign(setup, CN.readSavedSetup(raw));
   }
 
-  function fillSelect(sel, values, allLabel) {
-    const keep = sel.value;
-    sel.textContent = '';
-    const all = document.createElement('option');
-    all.value = 'all';
-    all.textContent = allLabel;
-    sel.appendChild(all);
+  function saveSetup() {
+    const store = storage();
+    if (store) store.set(SETUP_KEY, JSON.stringify(CN.writeSavedSetup(setup)));
+  }
+
+  function saveGame() {
+    const store = storage();
+    if (!store) return;
+    if (!game || game.phase === 'done') { store.remove(GAME_KEY); return; }
+    store.set(GAME_KEY, JSON.stringify({
+      game,
+      deck,
+      setup: CN.writeSavedSetup(setup)
+    }));
+  }
+
+  function loadSavedGame() {
+    const store = storage();
+    if (!store) return null;
+    try {
+      const raw = store.get(GAME_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || !data.game || !Array.isArray(data.game.questions) || !data.game.questions.length) return null;
+      if (!Array.isArray(data.game.teams) || data.game.teams.length < 2) return null;
+      return data;
+    } catch (e) { return null; }
+  }
+
+  function currentDeck() {
+    return CN.filterDeck(questions(), { categories: setup.categories, books: setup.books });
+  }
+
+  function fillToggles(box, values, selected, onToggle) {
+    box.textContent = '';
     values.forEach(v => {
-      const o = document.createElement('option');
-      o.value = v; o.textContent = v;
-      sel.appendChild(o);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cn-toggle';
+      b.textContent = v;
+      b.setAttribute('aria-pressed', selected.includes(v) ? 'true' : 'false');
+      b.onclick = () => onToggle(v);
+      box.appendChild(b);
     });
-    if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+  }
+
+  function toggleValue(list, value) {
+    return list.includes(value) ? list.filter(x => x !== value) : list.concat(value);
   }
 
   function renderSetup() {
     const cats = (window.BT ? BT.categoriesOf(questions()) : []);
-    fillSelect($('cnCategory'), cats, 'All categories');
-    fillSelect($('cnBook'), CN.booksInBank(questions()), 'All books');
-    $('cnCategory').value = setup.category;
-    $('cnBook').value = setup.book;
+    fillToggles($('cnTopics'), cats, setup.categories, value => {
+      setup.categories = toggleValue(setup.categories, value);
+      saveSetup();
+      renderSetup();
+    });
+    fillToggles($('cnBooks'), CN.booksInBank(questions()), setup.books, value => {
+      setup.books = toggleValue(setup.books, value);
+      saveSetup();
+      renderSetup();
+    });
     $('cnTeamCount').value = String(setup.teamCount);
     for (let i = 0; i < 4; i++) {
       const row = $('cnTeam' + i);
@@ -56,21 +101,34 @@
     }
     $('cnShotClock').value = String(setup.shotClock);
     $('cnRound').value = String(setup.round);
+    const picked = setup.categories.length || setup.books.length;
+    $('cnSelection').textContent = picked
+      ? `Selected: ${CN.deckLabel(setup)}`
+      : 'Nothing selected — using all published questions.';
+    $('cnClearTopics').disabled = !setup.categories.length;
+    $('cnClearBooks').disabled = !setup.books.length;
+    $('cnClearAll').disabled = !picked;
     const n = currentDeck().length;
     $('cnDeckCount').textContent = n
       ? `${n} published question${n === 1 ? '' : 's'} in this deck.`
       : 'No published questions match this deck.';
     $('cnStartBtn').disabled = n < 1;
     $('cnPrintBtn').disabled = n < 1;
+    const saved = loadSavedGame();
+    const resume = $('cnResumeRow');
+    if (saved && saved.game.phase !== 'done') {
+      resume.classList.remove('hidden');
+      const label = saved.game.label || CN.deckLabel(saved.setup || setup);
+      $('cnResumeText').textContent = `A saved game is ready to resume · ${label} · question ${saved.game.index + 1} of ${saved.game.questions.length}.`;
+    } else resume.classList.add('hidden');
   }
 
   function readSetup() {
-    setup.category = $('cnCategory').value;
-    setup.book = $('cnBook').value;
     setup.teamCount = Number($('cnTeamCount').value) || 2;
     for (let i = 0; i < 4; i++) setup.names[i] = $('cnTeam' + i).querySelector('input').value;
     setup.shotClock = Number($('cnShotClock').value) || 0;
     setup.round = $('cnRound').value === 'all' ? 'all' : Number($('cnRound').value) || 10;
+    saveSetup();
   }
 
   function pickRound(list) {
@@ -85,6 +143,17 @@
     if (!game || !game.shotClock) return;
     clockTimer = setInterval(renderGame, 250);
   }
+  function armReveal() {
+    if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
+    const wait = Math.max(0, REVEAL_LOCK_MS - (Date.now() - shownAt));
+    $('cnRevealBtn').disabled = wait > 0;
+    if (wait > 0) {
+      revealTimer = setTimeout(() => {
+        revealTimer = null;
+        if (game && game.phase === 'asking') $('cnRevealBtn').disabled = false;
+      }, wait);
+    }
+  }
 
   function showScreen(name) {
     if (typeof show === 'function') show(name);
@@ -93,11 +162,27 @@
     document.body.classList.toggle('print-mode', name === 'classNightPrint');
   }
 
-  function openSetup() {
+  function openSetup(opts) {
     stopClock();
+    if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
     game = null;
+    if (opts && opts.discardSaved) saveGame();
+    loadSavedSetup();
     renderSetup();
     showScreen('classNightSetup');
+  }
+
+  function resumeSavedGame() {
+    const saved = loadSavedGame();
+    if (!saved) return false;
+    Object.assign(setup, CN.readSavedSetup(saved.setup || setup));
+    game = saved.game;
+    deck = Array.isArray(saved.deck) && saved.deck.length ? saved.deck : saved.game.questions.slice();
+    shownAt = Date.now();
+    renderGame();
+    showScreen(game.phase === 'done' ? 'classNightDone' : 'classNightGame');
+    startClock();
+    return true;
   }
 
   function startGame() {
@@ -112,6 +197,7 @@
       label: CN.deckLabel(setup)
     });
     shownAt = Date.now();
+    saveGame();
     renderGame();
     showScreen('classNightGame');
     startClock();
@@ -133,7 +219,7 @@
 
   function renderGame() {
     if (!game) return;
-    if (game.phase === 'done') { renderDone(); showScreen('classNightDone'); stopClock(); return; }
+    if (game.phase === 'done') { saveGame(); renderDone(); showScreen('classNightDone'); stopClock(); return; }
     const q = CN.currentQuestion(game);
     if (!q) return;
     renderScore();
@@ -153,7 +239,7 @@
     const revealed = game.phase === 'revealed' || game.phase === 'stealing';
     $('cnAskPanel').classList.toggle('hidden', !asking);
     $('cnRevealPanel').classList.toggle('hidden', !revealed);
-    $('cnRevealBtn').disabled = Date.now() - shownAt < REVEAL_LOCK_MS;
+    armReveal();
     $('cnUndoBtn').disabled = !game.prev;
     if (revealed) {
       $('cnAnswer').textContent = q.answer || '';
@@ -172,6 +258,7 @@
         if (i === game.turn) return;
         const b = document.createElement('button');
         b.type = 'button';
+        b.className = 'cn-award-btn';
         b.textContent = `Point to ${t.name}`;
         b.onclick = () => apply(CN.steal(game, i));
         stealBox.appendChild(b);
@@ -183,6 +270,7 @@
     const advanced = game && next && next.index !== game.index;
     game = next;
     if (advanced) shownAt = Date.now();
+    saveGame();
     renderGame();
   }
 
@@ -274,11 +362,18 @@
     showScreen('classNightPrint');
   }
 
-  homeBtn.onclick = openSetup;
+  loadSavedSetup();
+  homeBtn.onclick = () => openSetup();
   $('cnBackHomeBtn').onclick = () => { stopClock(); if (typeof returnHome === 'function') returnHome(); else showScreen('home'); };
-  $('cnCategory').onchange = () => { readSetup(); renderSetup(); };
-  $('cnBook').onchange = () => { readSetup(); renderSetup(); };
+  $('cnClearTopics').onclick = () => { setup.categories = []; saveSetup(); renderSetup(); };
+  $('cnClearBooks').onclick = () => { setup.books = []; saveSetup(); renderSetup(); };
+  $('cnClearAll').onclick = () => { setup.categories = []; setup.books = []; saveSetup(); renderSetup(); };
   $('cnTeamCount').onchange = () => { readSetup(); renderSetup(); };
+  $('cnShotClock').onchange = () => { readSetup(); };
+  $('cnRound').onchange = () => { readSetup(); };
+  for (let i = 0; i < 4; i++) $('cnTeam' + i).querySelector('input').oninput = () => { readSetup(); };
+  $('cnResumeBtn').onclick = () => { resumeSavedGame(); };
+  $('cnDiscardSavedBtn').onclick = () => { game = null; saveGame(); renderSetup(); };
   $('cnStartBtn').onclick = startGame;
   $('cnPrintBtn').onclick = openPrint;
   $('cnRevealBtn').onclick = () => { if (Date.now() - shownAt < REVEAL_LOCK_MS) return; apply(CN.reveal(game)); };
@@ -290,9 +385,9 @@
   $('cnUndoBtn').onclick = () => apply(CN.undo(game));
   $('cnEndBtn').onclick = () => { if (game) apply(CN.endEarly(game)); };
   $('cnAgainBtn').onclick = startGame;
-  $('cnNewBtn').onclick = openSetup;
-  $('cnDoneHomeBtn').onclick = () => { stopClock(); if (typeof returnHome === 'function') returnHome(); };
-  $('cnPrintCloseBtn').onclick = openSetup;
+  $('cnNewBtn').onclick = () => openSetup({ discardSaved: true });
+  $('cnDoneHomeBtn').onclick = () => { stopClock(); saveGame(); if (typeof returnHome === 'function') returnHome(); };
+  $('cnPrintCloseBtn').onclick = () => openSetup();
   $('cnDoPrintBtn').onclick = () => window.print();
   $('cnShowChoices').onchange = renderPrint;
   $('cnSheetTitle').oninput = renderPrint;

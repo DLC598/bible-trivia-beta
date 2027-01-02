@@ -6,6 +6,23 @@
   width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;
   background:#fff;color:var(--ink);font:inherit;font-size:16px
 }
+.cn-pick{display:grid;gap:6px}
+.cn-pick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:var(--ink)}
+.cn-pick-hint{margin:0;color:var(--muted);font-weight:500;font-size:.92rem}
+.cn-chips,.cn-book-list{display:flex;flex-wrap:wrap;gap:8px}
+.cn-book-list{max-height:220px;overflow:auto;padding:8px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.cn-toggle{
+  min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;
+  background:#fff;color:var(--ink);font:700 1rem var(--font-body);cursor:pointer
+}
+.cn-toggle[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.cn-clear{
+  min-height:36px;padding:6px 10px;border:1px solid var(--indigo-tint-strong);border-radius:10px;
+  background:var(--indigo-tint);color:var(--indigo-dark);font:700 .9rem var(--font-body);cursor:pointer
+}
+.cn-clear:disabled{opacity:.45;cursor:default}
+.cn-pick-actions{display:flex;justify-content:center}
+.cn-resume{display:grid;gap:8px;margin:0 0 12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#fff}
 .cn-teams{display:grid;gap:8px}
 .cn-count{margin:4px 0 0;text-align:center;color:var(--muted);font-weight:700}
 .cn-score{
@@ -24,6 +41,14 @@
 .cn-host{margin-top:14px}
 .cn-host .actions{flex-wrap:wrap}
 .cn-steal{display:grid;gap:8px;margin-top:10px}
+.cn-award,.cn-award-list{display:grid;gap:10px;margin-top:12px}
+.cn-award button,.cn-award-btn,.cn-award-list button{
+  display:flex;align-items:center;justify-content:center;width:100%;
+  min-height:76px;padding:16px 18px;border:1px solid var(--indigo);border-radius:12px;
+  background:var(--indigo);color:#fff;font:700 clamp(1.15rem,3.4vw,1.55rem)/1.25 var(--font-body);
+  text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
+  box-shadow:0 3px 7px var(--shadow)
+}
 .cn-meta{margin:0 0 8px;text-align:center;color:var(--muted);font-size:.92rem}
 #classNightGame .question{min-height:140px}
 .cn-standings{margin:12px 0;padding:0;list-style:none;display:grid;gap:8px}
@@ -73,7 +98,13 @@
   body.print-mode .print-doc{border:0;border-radius:0;padding:0;max-width:none}
   body.print-mode .pd-key{break-before:page;page-break-before:always;border-top:0;margin-top:0;padding-top:0}
 }
+@media(min-width:700px){
+  .cn-award button,.cn-award-btn,.cn-award-list button{min-height:92px;font-size:1.6rem}
+  .cn-book-list{max-height:280px}
+}
 @media(max-width:520px){
   .cn-score{grid-template-columns:1fr 1fr}
   #classNightGame .actions button{min-width:calc(50% - 4px)}
+  .cn-award button,.cn-award-btn,.cn-award-list button{min-height:72px;font-size:1.2rem}
+  .cn-book-list{max-height:180px}
 }
